@@ -1,69 +1,155 @@
 # The One Ring — A Journey Across Middle-earth
 
-Uma landing page editorial em que o scroll é a linha do tempo de um filme. O vídeo
-nunca toca: rolar para baixo avança os frames, rolar para cima volta.
+Um site editorial sobre a Terra-média, em quatro páginas, onde o scroll conduz a narrativa.
+Na página inicial, ele é a linha do tempo de um filme: o vídeo nunca toca sozinho. Rolar
+para baixo avança os frames, e rolar para cima volta.
 
-React 19 · Vite 6 · TypeScript · GSAP 3.15 (ScrollTrigger, SplitText, ScrollToPlugin) · WebGL 1.
+**Stack:** React 19 · TypeScript · Vite 6 · GSAP 3.15 (ScrollTrigger, SplitText, ScrollToPlugin)
+· three.js + React Three Fiber (só no mapa) · WebGL.
 
-```bash
-npm install
-npm run dev      # http://localhost:5173
-npm run build    # typecheck + bundle de produção
-npm run preview  # serve o build
-```
+## Rodando o projeto
 
 Requer Node 20.15+.
 
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # typecheck + bundle de produção
+npm run preview    # serve o build
+npm run typecheck  # só o tsc
+```
+
 > **Viu uma versão “parada”?** Se o Windows estiver com *Configurações → Acessibilidade →
 > Efeitos visuais → Efeitos de animação* desligado, o navegador reporta
-> `prefers-reduced-motion: reduce` e o site entra, de propósito, na versão com movimento
-> reduzido (sem trilha horizontal, sem parallax, sem cursor customizado). Para ver a
-> experiência completa, ligue essa opção ou emule `no-preference` no DevTools
-> (Rendering → Emulate CSS media feature).
+> `prefers-reduced-motion: reduce`. O site então entra, de propósito, na versão com
+> movimento reduzido: sem trilha horizontal, sem parallax e sem cursor customizado. Para
+> ver a experiência completa, ligue essa opção ou emule `no-preference` no DevTools
+> (*Rendering → Emulate CSS media feature*).
 
 ---
 
-## Sequência
+## Páginas
+
+O projeto é um app Vite multipágina. Cada página tem seu próprio HTML e entry
+(`vite.config.ts → build.rollupOptions.input`), então o three.js só pesa no mapa.
+
+| Rota | Entry | O que é |
+|---|---|---|
+| `/` | `index.html` → `src/main.tsx` | **O filme.** Landing page com o vídeo controlado pelo scroll, seguido das seções editoriais. |
+| `/map/` | `map/index.html` → `src/map.tsx` | **O atlas.** Mapa 3D interativo (`public/Models/Mapa3D.glb`), com 6 regiões e 27 lugares marcados. Aceita `?region=<id>` para voar direto a uma região. |
+| `/regions/` | `regions/index.html` → `src/regions.tsx` | **As regiões.** Um capítulo por região (Condado, Valfenda, Moria, Rohan, Gondor e Mordor), cada um com composição e movimento próprios. |
+| `/journey/` | `journey/index.html` → `src/journey.tsx` | **A jornada.** Narrativa contínua em 10 etapas, do Condado à Montanha da Perdição, com linha de progresso e rota desenhada pelo scroll. |
+
+Cada página responde a uma pergunta: o mapa mostra **onde**, as regiões mostram **como é**, e
+a jornada mostra **como foi atravessar**.
+
+### Página inicial
 
 | Seção | O que acontece |
 |---|---|
-| **Film** (`ScrollVideo` + `Hero`) | 600svh com palco sticky. Abertura “THE ONE RING”; o scroll controla o vídeo; 4 capítulos editoriais entram e saem; o último frame recebe a inscrição. |
-| **The Journey** | Papel claro sobe sobre o último frame (clip-path + parallax). Grid de 12 colunas, números que contam, rota com um ponto dourado. |
-| **Regions** | Desktop: scroll vertical → trilha horizontal (pin + `containerAnimation`); o papel escurece até Mordor. Mobile/reduced: pilha vertical. |
-| **The Ring** | Pinado. Render em tempo real; a câmera aproxima, o anel gira, a luz vai de estúdio frio a fogo. O verso entra linha a linha. |
-| **Specification** | Índice editorial: números grandes, linhas finas. |
-| **Mordor** | A imagem abre de uma janela estreita; “MORDOR” mais largo que a tela; uma linha de calor que colapsa num ponto no escuro. |
+| **Film** (`ScrollVideo` + `Hero`) | Palco sticky de 600svh. Abre com “THE ONE RING”, o scroll controla o vídeo, quatro capítulos editoriais entram e saem, e o último frame recebe a inscrição. |
+| **The Journey** | Um papel claro sobe sobre o último frame (clip-path + parallax). Grid de 12 colunas, números que contam e uma rota com um ponto dourado. |
+| **Regions** | No desktop, o scroll vertical vira uma trilha horizontal (pin + `containerAnimation`) e o papel escurece até Mordor. No mobile e com movimento reduzido, vira uma pilha vertical. |
+| **The Ring** | Seção pinada com render em tempo real. A câmera se aproxima, o anel gira e a luz vai de estúdio frio a fogo, enquanto o verso entra linha a linha. |
+| **Specification** | Índice editorial com números grandes e linhas finas. |
+| **Mordor** | A imagem abre a partir de uma janela estreita, “MORDOR” fica mais largo que a tela, e uma linha de calor colapsa num ponto no escuro. |
 | **Footer** | Índice, colofão e a marca cortada pela borda inferior. |
+
+### O atlas (`/map/`)
+
+- O modelo é carregado com React Three Fiber, com luz de estúdio e câmera controlada por
+  `mapCamera.ts` (voos entre regiões com GSAP).
+- No celular, a renderização fica mais leve durante toda a visita.
+- Em `npm run dev`, `?debug` na URL liga a seleção de pontos para calibrar posições, e
+  `window.__atlas` expõe a câmera e o estado (ex.: `__atlas.camera.flyTo('mordor')`). Nada
+  disso existe no build de produção.
+- As posições ficam em `src/data/mapRegions.ts` e `src/data/mapPlaces.ts`, em TypeScript
+  puro, sem three.js. A jornada usa as mesmas coordenadas.
+
+### A jornada (`/journey/`)
+
+- Funciona como uma câmera parada: um fundo sticky com as 10 imagens empilhadas. As etapas
+  rolam por cima, e cada uma tem sua transição (Moria desce no escuro, Rohan corre na
+  horizontal, Gondor abre numa janela medida por linhas, e assim por diante).
+- No desktop, uma coluna mostra o contador (`03 / 10 Valfenda`), a linha das etapas e um
+  mini-mapa. No celular, aparecem uma barra fina e o contador.
+- A rota é um SVG 2D traçado a partir das coordenadas reais do atlas
+  (`src/components/JourneyPage/JourneyRoute.tsx`), em vez de uma segunda cena 3D.
+- Os dados de cada etapa ficam em `src/data/journeyStages.ts`: imagem, enquadramento,
+  tema, região no mapa e posição na rota.
+
+---
+
+## Idiomas
+
+O seletor da navbar oferece quatro modos, e a escolha fica salva em `localStorage`
+(`site-language`). Na primeira visita, navegadores em português recebem PT-BR e os demais
+recebem inglês.
+
+| Modo | Texto | Escrita |
+|---|---|---|
+| PT-BR | português | latina |
+| EN | inglês | latina |
+| Élfico | inglês | fonte *Elvish Ring NFI* |
+| Anão | inglês | fonte rúnica *Moria* |
+
+- As traduções ficam em `src/i18n/locales/en.ts` e `pt-BR.ts`. O tipo `MessageKey` vem do
+  arquivo em inglês, então uma chave que falta em português quebra o typecheck.
+- Use `<T k="chave" />` ou `useLanguage().t('chave', valores)` em vez de texto fixo.
+- Élfico e anão não são traduções: são modos de escrita aplicados por CSS
+  (`html.script-elvish` / `html.script-dwarvish`, em `src/styles/scripts.css`). As fontes são
+  carregadas antes da troca (`src/i18n/fonts.ts`), e elementos com `.script-exempt` ficam
+  sempre em escrita latina.
+- `LanguageProvider page="..."` define o `<title>` e a descrição de cada página.
 
 ---
 
 ## Arquitetura
 
 ```
+index.html  map/  regions/  journey/     um HTML por página
 src/
+  main.tsx  map.tsx  regions.tsx  journey.tsx   entries
+  App.tsx                 página inicial
+  pages/                  MapPage, RegionsPage, JourneyPage
   components/
-    Navbar/          navbar + menu fullscreen (focus trap, Esc, inert)
-    Hero/            composição de abertura (entrada por tempo)
-    ScrollVideo/     seção do filme: vídeo, capítulos, timecode, cortina
-    Journey/  Regions/  Ring/  Specs/  Mordor/  Footer/
-    ScrollIndicator/ indicador lateral 01–05 + trilho de progresso
-    Cursor/          cursor discreto (só ponteiro fino, sem reduced motion)
+    Navbar/               navbar + menu fullscreen (focus trap, Esc, inert)
+    LanguageSelect/       seletor de idioma
+    Hero/  ScrollVideo/   abertura e seção do filme (vídeo, capítulos, timecode)
+    Journey/  Regions/  Ring/  Specs/  Mordor/  Footer/   seções da home
+    ScrollIndicator/      indicador lateral 01–05 da home
+    Cursor/               cursor discreto (só ponteiro fino, sem movimento reduzido)
+    map/                  cena 3D, câmera, hotspots e interface do atlas
+    RegionsPage/          hero, capítulos e animações da página de regiões
+    JourneyPage/          fundo, etapas, progresso, rota e animações da jornada
+  data/
+    sections.ts           links da navbar e do menu
+    film.ts               capítulos do filme, calibrados no vídeo
+    regions.ts            regiões da home
+    regionsPage.ts        capítulos da página de regiões
+    mapRegions.ts  mapPlaces.ts   coordenadas do atlas
+    journeyStages.ts      as 10 etapas da jornada
+  i18n/                   provider, <T>, traduções e modos de escrita
   hooks/
-    useScrollVideo.ts   o motor do scrub
-    useSurfaceTone.ts   navbar/indicador trocam de tom sobre papel ou tinta
-    useMagnetic.ts  useMediaQuery.ts
+    useScrollVideo.ts     o motor do scrub
+    useSurfaceTone.ts     navbar e indicador trocam de tom sobre papel ou tinta
+    useLanguage.ts  useMagnetic.ts  useMediaQuery.ts  useTextLayoutEffect.ts
   lib/
-    gsap.ts     registro único de plugins
-    reveal.ts   reveals reutilizáveis (linhas, caracteres, réguas, labels)
-    media.ts    media queries compartilhadas por CSS e JS
-    scroll.ts   navegação por âncora animada, com foco acompanhando
-  data/         regions.ts, film.ts (capítulos calibrados), sections.ts
-  styles/       globals.css (tokens, base, grão), typography.css
+    gsap.ts               registro único de plugins, easings compartilhados
+    reveal.ts             reveals reutilizáveis (linhas, caracteres, réguas, labels)
+    media.ts              media queries compartilhadas por CSS e JS
+    scroll.ts             navegação por âncora animada, com o foco acompanhando
+  styles/                 globals.css (tokens, base, grão), typography.css, scripts.css
+public/
+  videos/                 o filme, já processado para scrub
+  images/                 home, PageRegion/ e PageJourney/
+  Models/Mapa3D.glb       o relevo do atlas
+  fonts/                  fontes élfica, rúnica e Tengwar
 ```
 
 Cada componente cria suas animações dentro de `gsap.context()` (e `gsap.matchMedia()`
-quando o layout muda por breakpoint) e reverte tudo no cleanup — ScrollTriggers,
-SplitText e tweens. Nada que roda por frame passa por estado do React.
+quando o layout muda por breakpoint ou por movimento reduzido) e reverte tudo no cleanup:
+ScrollTriggers, SplitText e tweens. Nada que roda por frame passa por estado do React.
 
 ---
 
@@ -77,20 +163,20 @@ gsap.ticker ── currentTime = lerp(currentTime, targetTime, smoothing)
                      um seek por vez, alinhado a um frame
 ```
 
-1. **O scroll nunca escreve no vídeo.** O ScrollTrigger só registra o progresso; um único
+1. **O scroll nunca escreve no vídeo.** O ScrollTrigger só registra o progresso, e um único
    callback no `gsap.ticker` interpola e faz o seek. Escrever `currentTime` a cada evento
    de scroll enfileira seeks que o decoder não consegue honrar.
-2. **Um seek em andamento por vez**, liberado no `seeked` (com watchdog de 250ms).
-3. **Seeks caem em frames reais** (grade de 1/30s), um frame antes do fim.
-4. O lerp é independente de frame-rate (60Hz e 120Hz se comportam igual).
-5. `preload="metadata"` na primeira pintura; quando a página fica ociosa, passa a `auto`.
-   O poster é o frame 0 do próprio arquivo, então a troca poster → vídeo é invisível.
-6. iOS: um `play()/pause()` mudo no primeiro gesto destrava a pintura de frames.
+2. **Só um seek fica em andamento por vez.** Ele é liberado no `seeked`, com um watchdog de 250ms.
+3. **Os seeks caem em frames reais** (grade de 1/30s), um frame antes do fim.
+4. O lerp é independente de frame rate, então 60Hz e 120Hz se comportam igual.
+5. O vídeo começa com `preload="metadata"` e passa a `auto` quando a página fica ociosa.
+   O poster é o frame 0 do próprio arquivo, então a troca do poster pelo vídeo é invisível.
+6. No iOS, um `play()/pause()` mudo no primeiro gesto destrava a pintura de frames.
 
 ### O vídeo é pré-processado
 
-`public/videos/` é gerado a partir de `TheOneRing.mp4` (original com só 2 keyframes e o
-`moov` no fim — inutilizável para scrub):
+`public/videos/` é gerado a partir de `TheOneRing.mp4`, que fica fora do git (`.gitignore`).
+O original tem só 2 keyframes e o `moov` no fim, o que o torna inutilizável para scrub.
 
 ```bash
 ffmpeg -i TheOneRing.mp4 -an -c:v libx264 -profile:v high -crf 22 \
@@ -106,7 +192,7 @@ ffmpeg -i public/videos/one-ring.mp4 -frames:v 1 -c:v libwebp -quality 78 public
 ffmpeg -i public/videos/one-ring-720.mp4 -frames:v 1 -c:v libwebp -quality 78 public/images/poster-720.webp
 ```
 
-Telas ≤ 900px recebem a versão 720p (escolhida uma vez, no mount).
+Telas de até 900px recebem a versão 720p, escolhida uma vez, no mount.
 
 ### Calibragem dos capítulos
 
@@ -114,70 +200,93 @@ Telas ≤ 900px recebem a versão 720p (escolhida uma vez, no mount).
 
 | Progresso | Filmagem |
 |---|---|
-| 0.00–0.07 | mapa vazio — o título de abertura fica aqui |
+| 0.00–0.07 | mapa vazio; o título de abertura fica aqui |
 | 0.07–0.27 | o anel cai, pousa e fica deitado |
 | 0.27–0.45 | fica de pé e começa a rolar |
 | 0.45–0.70 | rola pelo mapa |
 | 0.70–0.88 | o tom vermelho sobe perto de Mordor; o anel cai |
-| 0.88–1.00 | em repouso, inscrição voltada para a câmera |
+| 0.88–1.00 | em repouso, com a inscrição voltada para a câmera |
 
-Se trocar o vídeo, refaça a partir de uma contact sheet:
+Se trocar o vídeo, refaça a calibragem a partir de uma contact sheet:
 `ffmpeg -i TheOneRing.mp4 -vf "fps=3,scale=320:-2,tile=6x5" -frames:v 1 sheet.png`
 
 ---
 
 ## Imagens
 
-Não havia imagens no projeto. As das regiões e de Mordor são **recortes do mapa do
-próprio filme**, extraídos com ffmpeg (ex.: `-ss 2.4 -vf crop=720:480:0:230`), e recebem o
-tratamento de cor no CSS (quente, frio, palha, pedra, brasa). Passar o cursor sobre uma
-imagem devolve a cor original.
+- **Home:** as imagens das regiões (`public/images/regions/`) e de Mordor são recortes do
+  mapa do próprio filme, extraídos com ffmpeg (ex.: `-ss 2.4 -vf crop=720:480:0:230`). Elas
+  recebem o tratamento de cor no CSS, e passar o cursor devolve a cor original.
+- **Regiões e jornada:** `public/images/PageRegion/` e `public/images/PageJourney/` guardam
+  cada imagem em WebP no tamanho cheio e numa cópia de 960px para celular
+  (`<Nome>-960.webp`). Para trocar uma imagem, mantenha o nome e gere a cópia menor:
+
+  ```bash
+  ffmpeg -i Nome.webp -vf scale=960:-1 -c:v libwebp -quality 80 Nome-960.webp
+  ```
+
+  O enquadramento de cada imagem (`object-position` no desktop e no celular) fica nos
+  arquivos de dados (`regionsPage.ts`, `journeyStages.ts`), não no CSS.
 
 ### O anel
 
-- Se existir `public/images/one-ring.png`, ele é usado (detectado em build-time no
-  `vite.config.ts` — reinicie o dev server depois de adicionar).
-- Senão, um **render WebGL em tempo real** (`src/components/Ring/ringRenderer.ts`):
-  ray-marching de uma aliança de ouro polido, reflexão de estúdio, uma reflexão interna,
-  AO e silhuetas suavizadas. Só renderiza perto da tela e reduz a resolução sozinho se
+- Se existir `public/images/one-ring.png`, ele é usado. A detecção acontece no build, no
+  `vite.config.ts`, então reinicie o dev server depois de adicionar a imagem.
+- Senão, entra um **render WebGL em tempo real** (`src/components/Ring/ringRenderer.ts`):
+  ray-marching de uma aliança de ouro polido, com reflexão de estúdio, uma reflexão interna,
+  AO e silhuetas suavizadas. Ele só renderiza perto da tela e reduz a resolução sozinho se
   os frames ficarem longos.
-- Sem WebGL: um anel em CSS.
+- Sem WebGL, aparece um anel em CSS.
 
 ---
 
 ## Armadilhas do GSAP encontradas (e evitadas)
 
-- **`invalidateOnRefresh` + `fromTo` com stagger**: após um `ScrollTrigger.refresh()`, só
-  o primeiro alvo mantém o estado inicial. Use a flag apenas quando os *valores* do tween
-  são funções (como o `x` da trilha horizontal); `start`/`end` em função já são
+- **`invalidateOnRefresh` + `fromTo` com stagger:** depois de um `ScrollTrigger.refresh()`,
+  só o primeiro alvo mantém o estado inicial. Use a flag apenas quando os *valores* do tween
+  são funções (como o `x` da trilha horizontal). `start` e `end` em função já são
   reavaliados a cada refresh.
 - **`transition: transform` no CSS de um alvo do GSAP** corrompe o valor final do tween.
-  Hover em CSS vai num elemento interno.
-- **GSAP ≥ 3.13 escreve `translate: none`** ao animar transforms: não centralize com a
+  O hover em CSS vai num elemento interno.
+- **O GSAP 3.13+ escreve `translate: none`** ao animar transforms. Não centralize com a
   propriedade `translate` do CSS um elemento que o GSAP move.
-- **Não anime `letter-spacing` em texto que quebra linha**: a linha extra some ao fim da
-  animação e desloca todos os ScrollTriggers abaixo. O `revealChars` aproxima os
-  caracteres com `transform`.
-- **`matchMedia().add({ ... })`** só executa se *alguma* condição casar — por isso a
+- **Não anime `letter-spacing` em texto que quebra linha.** A linha extra some ao fim da
+  animação e desloca todos os ScrollTriggers abaixo. O `revealChars` aproxima os caracteres
+  com `transform`.
+- **`matchMedia().add({ ... })` só executa se *alguma* condição casar.** Por isso a
   coreografia do filme inclui `always: 'all'`.
+- **O GSAP arredonda valores em px para inteiros.** Um traço SVG com `pathLength="1"`
+  animado por `stroke-dashoffset` fica preso em 0 ou 1. A rota da jornada usa
+  `pathLength="1000"`.
+- **Dois tweens com scrub no mesmo elemento e na mesma propriedade brigam.** Na jornada,
+  cada imagem tem camadas separadas (opacidade, recorte, deslocamento e véu), cada uma
+  animada por um só tween.
 
 ---
 
 ## Acessibilidade
 
-- `h1` real no hero; a camada de capítulos (que muda a cada frame) é `aria-hidden`, com o
-  mesmo conteúdo numa lista para leitores de tela. Skip link “Skip the film”.
-- Menu: `role="dialog"`, `aria-modal`, `inert` quando fechado, foco preso, `Esc` fecha e
-  devolve o foco ao botão.
-- Navegação por âncora anima o scroll e move o foco para a seção escolhida.
-- `:focus-visible` em tudo que é interativo; contraste AA nas cores de texto.
-- `prefers-reduced-motion: reduce`: o vídeo continua controlável pelo scroll (é o
-  conteúdo), mas sem suavização; sem parallax, blur, trilha horizontal nem cursor
-  customizado; textos aparecem com fade curto; o anel gira menos.
+- Cada página tem um `h1` real, `main` e seções com títulos, além de um skip link.
+- Na home, a camada de capítulos (que muda a cada frame) é `aria-hidden`, e o mesmo conteúdo
+  aparece numa lista para leitores de tela.
+- O menu usa `role="dialog"` e `aria-modal`, fica `inert` quando fechado e prende o foco.
+  `Esc` fecha e devolve o foco ao botão.
+- A navegação por âncora anima o scroll e move o foco para a seção escolhida. As etapas da
+  jornada são links navegáveis por teclado, com `aria-current="step"`.
+- Tudo que é interativo tem `:focus-visible`, e as cores de texto têm contraste AA.
+- Com `prefers-reduced-motion: reduce`, o vídeo continua controlável pelo scroll (ele é o
+  conteúdo), mas sem suavização. Somem o parallax, o blur, a trilha horizontal e o cursor
+  customizado, os textos aparecem com um fade curto e as imagens da jornada só trocam, sem
+  movimento.
 
 ---
 
-Projeto de estudo, não comercial. Inspirado em *The Lord of the Rings*, de J.R.R.
-Tolkien; sem afiliação com o Tolkien Estate, Middle-earth Enterprises ou Warner Bros.
-#   O n e R i n g L a n d i n g P a g e  
- 
+## Créditos
+
+Fontes de interface: Instrument Serif, Geist Sans e Geist Mono (via `@fontsource`).
+Fontes dos modos de escrita, em `public/fonts/`: *Elvish Ring NFI*, *Moria* e *Tengwar
+Annatar*, de Johan Winge. As licenças que acompanham as fontes estão na mesma pasta; a da
+Tengwar Annatar permite só uso não comercial.
+
+Projeto de estudo, não comercial. Inspirado em *O Senhor dos Anéis*, de J.R.R. Tolkien, sem
+afiliação com o Tolkien Estate, a Middle-earth Enterprises ou a Warner Bros.
