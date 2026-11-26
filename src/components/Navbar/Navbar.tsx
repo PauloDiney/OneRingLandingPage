@@ -5,18 +5,24 @@ import { scrollToHash } from '../../lib/scroll';
 import { useMagnetic } from '../../hooks/useMagnetic';
 import { useSurfaceTone } from '../../hooks/useSurfaceTone';
 import { useLanguage } from '../../hooks/useLanguage';
-import { MAP_LINK, NAV_LINKS, REGIONS_LINK, SECTIONS } from '../../data/sections';
+import { JOURNEY_LINK, MAP_LINK, NAV_LINKS, REGIONS_LINK, SECTIONS } from '../../data/sections';
 import { T } from '../../i18n';
 import { LanguageSelect } from '../LanguageSelect/LanguageSelect';
 import './Navbar.css';
 
-type Page = 'home' | 'map' | 'regions';
+type Page = 'home' | 'map' | 'regions' | 'journey';
+
+/** Home sections that have a page of their own: the menu leads there instead. */
+const SECTION_PAGES: Partial<Record<(typeof SECTIONS)[number]['id'], { href: string; page: Page }>> = {
+  regions: { href: REGIONS_LINK.href, page: 'regions' },
+  journey: { href: JOURNEY_LINK.href, page: 'journey' },
+};
 
 type Props = {
   /**
    * Which page the bar sits on. Away from home, section links lead back to
    * the home page (`/#journey`) instead of scrolling, and the entry for the
-   * page itself (MAP, REGIONS) is marked as current.
+   * page itself (MAP, REGIONS, JOURNEY) is marked as current.
    */
   page?: Page;
 };
@@ -225,8 +231,8 @@ export function Navbar({ page = 'home' }: Props) {
               <li key={section.id}>
                 <a
                   className="menu__link"
-                  href={section.id === 'regions' ? REGIONS_LINK.href : sectionHref(`#${section.id}`)}
-                  aria-current={section.id === 'regions' && page === 'regions' ? 'page' : undefined}
+                  href={SECTION_PAGES[section.id]?.href ?? sectionHref(`#${section.id}`)}
+                  aria-current={SECTION_PAGES[section.id]?.page === page ? 'page' : undefined}
                   onClick={onNavigate}
                   data-cursor={t('cursor.explore')}
                 >

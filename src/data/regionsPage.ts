@@ -1,4 +1,4 @@
-import { MAP_LINK } from './sections';
+import { JOURNEY_LINK, MAP_LINK } from './sections';
 import type { RegionId as MapRegionId } from './mapRegions';
 
 /*
@@ -54,8 +54,5 @@ export const CHAPTER_TOTAL = String(CHAPTERS.length).padStart(2, '0');
 /** The atlas, opened on a region: it reads `?region=` and flies there once the land is in. */
 export const mapHref = (region: MapRegionId) => `${MAP_LINK.href}?region=${region}`;
 
-/**
- * Where "Continue the journey" leads. There is no Journey page yet, so it is
- * the Journey chapter of the home page; point it at the page when it exists.
- */
-export const JOURNEY_HREF = '/#journey';
+/** Where "Continue the journey" leads: the Journey page. */
+export const JOURNEY_HREF = JOURNEY_LINK.href;

@@ -127,7 +127,6 @@ function GondorLayout({ label, location, title, figure, body }: Parts) {
         {figure}
         {body}
       </div>
-      <div className="ch__dim" aria-hidden="true" />
     </>
   );
 }

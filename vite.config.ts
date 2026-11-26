@@ -27,6 +27,7 @@ export default defineConfig({
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         map: fileURLToPath(new URL('./map/index.html', import.meta.url)),
         regions: fileURLToPath(new URL('./regions/index.html', import.meta.url)),
+        journey: fileURLToPath(new URL('./journey/index.html', import.meta.url)),
       },
       output: {
         // Stable vendor chunks: the 3D stack (atlas only) and the site's

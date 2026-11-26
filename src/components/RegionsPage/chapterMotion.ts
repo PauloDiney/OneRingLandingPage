@@ -127,8 +127,13 @@ const moria: Motion = (s, { desktop }) => {
   );
   gsap.fromTo(q('.ch__img'), { scale: 1.16, yPercent: -3 }, { scale: 1.03, yPercent: 0, ease: 'none', scrollTrigger: { trigger: s, start: 'top bottom', end: through, scrub: 0.6 } });
 
-  // The name sinks, and the hall darkens the further in the reader goes.
-  gsap.fromTo(q('.ch__title-inner'), { yPercent: -24 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: s, start: 'top 70%', end: through, scrub: 0.6 } });
+  // The name comes down out of the roof's dark and settles, whole, before
+  // the hold is half over; the hall darkens the further in the reader goes.
+  gsap.fromTo(
+    q('.ch__title-inner'),
+    { yPercent: -40, opacity: 0 },
+    { yPercent: 0, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: s, start: 'top 75%', end: desktop ? 'top -25%' : 'top 20%', scrub: 0.6 } },
+  );
   gsap.fromTo(q('.ch__shade'), { opacity: 0 }, { opacity: 0.55, ease: 'none', scrollTrigger: { trigger: s, start: 'top top', end: through, scrub: true } });
 
   // The facts come down into place, one below the other.
@@ -212,9 +217,6 @@ const gondor: Motion = (s) => {
   );
   gsap.from(q('.ch__img'), { scale: 1.1, duration: 2.4, ease: 'power3.out', scrollTrigger: arrive(figure, 'top 82%') });
   gsap.from(q('.ch__body > *'), { y: 24, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.1, scrollTrigger: arrive(body, 'top 84%') });
-
-  // Toward Mordor: the stone dims before the dark arrives.
-  gsap.fromTo(q('.ch__dim'), { opacity: 0 }, { opacity: 0.4, ease: 'none', scrollTrigger: { trigger: s, start: 'bottom 75%', end: 'bottom top', scrub: true } });
 };
 
 /* ── 06 Mordor: heavy, slow, the climax ──────────────────────────────────── */
