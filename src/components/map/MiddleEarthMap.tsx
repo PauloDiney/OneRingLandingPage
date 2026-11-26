@@ -1,4 +1,4 @@
-import { Component, Suspense, useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { Component, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { DirectionalLight, Fog, Group, HemisphereLight, PerspectiveCamera } from 'three';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
@@ -9,6 +9,8 @@ import { MAP_REGIONS } from '../../data/mapRegions';
 import { MapModel, type MapFit } from './MapModel';
 import { MapHotspot } from './MapHotspot';
 import { MapPlaces } from './MapPlaces';
+import { MapLandmarks } from './MapLandmarks';
+import { buildLandmarks } from './mapMiniatures';
 import { fitOverview, mapCamera } from './mapCamera';
 import { mapStore } from './mapStore';
 
@@ -34,6 +36,7 @@ function Scene({ shadows, debug }: SceneProps) {
   const sky = useRef<HemisphereLight>(null);
   const fog = useRef<Fog>(null);
   const fit = useRef<MapFit | null>(null);
+  const [landmarks, setLandmarks] = useState<ReturnType<typeof buildLandmarks> | null>(null);
 
   useLayoutEffect(() => {
     const c = controls.current;
@@ -62,6 +65,10 @@ function Scene({ shadows, debug }: SceneProps) {
     (measured: MapFit) => {
       fit.current = measured;
       mapCamera.setGround(measured.groundAt);
+      // The miniatures read the ground now, while the land still stands in
+      // atlas space (the entrance below moves it).
+      model.current?.updateWorldMatrix(true, true);
+      setLandmarks(buildLandmarks(measured.groundAt));
       frame();
       const w = world.current!;
       const lights = [key.current!, fill.current!, sky.current!];
@@ -115,6 +122,7 @@ function Scene({ shadows, debug }: SceneProps) {
 
       <group ref={world}>
         <MapModel ref={model} onReady={onReady} debug={debug} />
+        {landmarks && <MapLandmarks pieces={landmarks} shadows={shadows} />}
         {MAP_REGIONS.map((region) => (
           <MapHotspot key={region.id} region={region} occluder={model} />
         ))}

@@ -1,51 +1,24 @@
-import { forwardRef, useEffect, useMemo, useState } from 'react';
-import { Box3, Color, Mesh, MeshStandardMaterial, Raycaster, Vector2, Vector3, type Group, type Material } from 'three';
-import type { ThreeEvent } from '@react-three/fiber';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { Box3, Matrix4, Mesh, Raycaster, Vector2, Vector3, type Group, type Material } from 'three';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { Bvh, useGLTF } from '@react-three/drei';
 import { ATLAS_WIDTH, MAP_URL, RELIEF, type Vec3 } from '../../data/mapRegions';
 import { trackProgress } from './mapProgress';
 import { mapStore } from './mapStore';
+import { seaMaterial, terrainMaterial } from './mapTerrain';
 
 /*
- * Mapa3D.glb, as supplied: no Draco, no meshopt, no textures — 35 terrain
- * tiles on a grey "Mesher" material and three ocean tiles on "oceon".
- * Loaded once (useGLTF caches it), never cloned; only its materials are
- * replaced, because relief and light are meant to carry the look.
+ * Mapa3D.glb: 35 terrain tiles on a grey "Mesher" material and three ocean
+ * tiles on "oceon", no textures. The file served is the source model
+ * (models-src/) after scripts/optimize-map.mjs: quantized, which three.js
+ * reads natively. Loaded once (useGLTF caches it), never cloned; only its
+ * materials are replaced, by the painted terrain and the sea of mapTerrain.ts.
  */
 
-// Neither decoder is needed, so neither is ever fetched (drei's Draco default is a CDN).
+// Neither Draco nor meshopt is used, so neither decoder is ever fetched (drei's Draco default is a CDN).
 const useAtlasModel = () => useGLTF(MAP_URL, false, false, trackProgress);
 useGLTF.preload(MAP_URL, false, false, trackProgress);
 
-/** Graphite lowlands rising to pale stone on the peaks: height alone decides. */
-function terrainMaterial(range: Vector2) {
-  const material = new MeshStandardMaterial({ color: '#ffffff', roughness: 0.92, metalness: 0 });
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.uLow = { value: new Color('#2a2c2f') };
-    shader.uniforms.uMid = { value: new Color('#3a3d41') };
-    shader.uniforms.uHigh = { value: new Color('#8d9094') };
-    shader.uniforms.uRange = { value: range };
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying float vAtlasY;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAtlasY = (modelMatrix * vec4(transformed, 1.0)).y;');
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nvarying float vAtlasY;\nuniform vec3 uLow;\nuniform vec3 uMid;\nuniform vec3 uHigh;\nuniform vec2 uRange;',
-      )
-      .replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
-        float h = clamp((vAtlasY - uRange.x) / (uRange.y - uRange.x), 0.0, 1.0);
-        vec3 tone = mix(uLow, uMid, smoothstep(0.0, 0.35, h));
-        tone = mix(tone, uHigh, smoothstep(0.35, 1.0, h));
-        diffuseColor.rgb = tone;`,
-      );
-  };
-  return material;
-}
-
-const water = new MeshStandardMaterial({ color: '#0b0f12', roughness: 0.82, metalness: 0 });
 
 export type MapFit = {
   /** Half extents of the map in atlas space. */
@@ -65,6 +38,14 @@ type Props = {
 export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, debug }, ref) {
   const { scene } = useAtlasModel();
   const [marker, setMarker] = useState<Vec3 | null>(null);
+  const root = useRef<Group>(null);
+  useImperativeHandle(ref, () => root.current!, []);
+  // World → atlas space, for the terrain's colours: the land is moved and
+  // scaled as it comes in, and the colours must not slide with it.
+  const toAtlas = useMemo(() => new Matrix4(), []);
+  useFrame(() => {
+    if (root.current) toAtlas.copy(root.current.matrixWorld).invert();
+  });
 
   // Measure the model as it is, then derive the atlas transform from it:
   // nothing assumes the file has a sensible origin or scale.
@@ -95,7 +76,8 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
     const toAtlasY = (y: number) => (y - y0) * scale * RELIEF;
     const top = toAtlasY(land.max.y);
 
-    const terrain = terrainMaterial(new Vector2(top * 0.04, top * 0.85));
+    const terrain = terrainMaterial(new Vector2(top * 0.04, top * 0.85), toAtlas);
+    const water = seaMaterial(toAtlas);
     scene.traverse((o) => {
       const mesh = o as Mesh;
       if (!mesh.isMesh) return;
@@ -120,7 +102,7 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
       position: [-center.x * scale, -y0 * scale * RELIEF, -center.z * scale] as Vec3,
       info: { halfX: (size.x * scale) / 2, halfZ: (size.z * scale) / 2, top, groundAt },
     };
-  }, [scene]);
+  }, [scene, toAtlas]);
 
   // A passive effect: by now every ref in the scene (the group the entrance
   // moves, the lights it brightens) is attached.
@@ -147,7 +129,7 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
   };
 
   return (
-    <group ref={ref}>
+    <group ref={root}>
       {/* Accelerated raycasting: hotspot occlusion and debug picking stay cheap on 450k triangles. */}
       <Bvh firstHitOnly>
         <group scale={fit.scale} position={fit.position}>

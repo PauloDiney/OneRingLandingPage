@@ -1,0 +1,196 @@
+/*
+ * Shrinks the atlas model for the web, with no dependency and no decoder:
+ *
+ *   node scripts/optimize-map.mjs [source.glb] [output.glb]
+ *   (defaults: models-src/Mapa3D.glb → public/Models/Mapa3D.glb)
+ *
+ * - Drops TEXCOORD_0: the map has no texture, its colour is painted in the
+ *   shader (src/components/map/mapTerrain.ts).
+ * - Quantizes POSITION to 16-bit and NORMAL to 8-bit integers
+ *   (KHR_mesh_quantization). Each mesh's node carries the translation and
+ *   scale that restore the original coordinates; three.js's GLTFLoader reads
+ *   the format natively.
+ * - Keeps everything else (indices, materials, nodes, names) as it is.
+ *
+ * The source is expected the way Mapa3D.glb came: one buffer, no extensions,
+ * meshes used by one node each, mesh nodes without transforms of their own.
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+
+const [source = 'models-src/Mapa3D.glb', output = 'public/Models/Mapa3D.glb'] = process.argv.slice(2);
+
+const FLOAT = 5126;
+const BYTE = 5120;
+const SHORT = 5122;
+const COMPONENTS = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+const BYTES = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
+
+/* ── Read ─────────────────────────────────────────────────────────────── */
+
+const glb = readFileSync(source);
+if (glb.readUInt32LE(0) !== 0x46546c67) throw new Error(`${source} is not a GLB file`);
+const jsonLength = glb.readUInt32LE(12);
+const gltf = JSON.parse(glb.subarray(20, 20 + jsonLength).toString('utf8'));
+const binStart = 20 + jsonLength + 8;
+const bin = glb.subarray(binStart, binStart + glb.readUInt32LE(20 + jsonLength));
+
+if (gltf.buffers.length !== 1) throw new Error('Expected a single buffer.');
+if (gltf.extensionsUsed?.length) throw new Error(`Already uses extensions: ${gltf.extensionsUsed.join(', ')}`);
+
+/** An accessor's elements, as numbers. */
+function read(index) {
+  const accessor = gltf.accessors[index];
+  const view = gltf.bufferViews[accessor.bufferView];
+  const size = COMPONENTS[accessor.type];
+  const bytes = BYTES[accessor.componentType];
+  const stride = view.byteStride ?? size * bytes;
+  const start = (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0);
+  const out = new Array(accessor.count * size);
+  for (let i = 0; i < accessor.count; i++) {
+    for (let c = 0; c < size; c++) {
+      const at = start + i * stride + c * bytes;
+      switch (accessor.componentType) {
+        case FLOAT: out[i * size + c] = bin.readFloatLE(at); break;
+        case 5123: out[i * size + c] = bin.readUInt16LE(at); break;
+        case 5125: out[i * size + c] = bin.readUInt32LE(at); break;
+        case 5121: out[i * size + c] = bin.readUInt8(at); break;
+        default: throw new Error(`Unexpected component type ${accessor.componentType}`);
+      }
+    }
+  }
+  return out;
+}
+
+/* ── Write ────────────────────────────────────────────────────────────── */
+
+const chunks = [];
+let length = 0;
+const bufferViews = [];
+const accessors = [];
+
+/** Appends a block to the new buffer as its own bufferView (4-byte aligned). */
+function addView(data, { stride, target }) {
+  const padding = (4 - (length % 4)) % 4;
+  if (padding) {
+    chunks.push(Buffer.alloc(padding));
+    length += padding;
+  }
+  const view = { buffer: 0, byteOffset: length, byteLength: data.length };
+  if (stride) view.byteStride = stride;
+  if (target) view.target = target;
+  chunks.push(data);
+  length += data.length;
+  bufferViews.push(view);
+  return bufferViews.length - 1;
+}
+
+function addAccessor(accessor) {
+  accessors.push(accessor);
+  return accessors.length - 1;
+}
+
+/** Positions → normalized int16, padded to an 8-byte stride; returns the transform that restores them. */
+function quantizePositions(values) {
+  const count = values.length / 3;
+  const min = [Infinity, Infinity, Infinity];
+  const max = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < count; i++) {
+    for (let c = 0; c < 3; c++) {
+      min[c] = Math.min(min[c], values[i * 3 + c]);
+      max[c] = Math.max(max[c], values[i * 3 + c]);
+    }
+  }
+  const center = min.map((m, c) => (m + max[c]) / 2);
+  // One scale for all three axes, so the normals need no correction.
+  const half = Math.max(...max.map((m, c) => (m - min[c]) / 2)) || 1;
+  const data = Buffer.alloc(count * 8);
+  const qMin = [32767, 32767, 32767];
+  const qMax = [-32767, -32767, -32767];
+  for (let i = 0; i < count; i++) {
+    for (let c = 0; c < 3; c++) {
+      const q = Math.max(-32767, Math.min(32767, Math.round(((values[i * 3 + c] - center[c]) / half) * 32767)));
+      data.writeInt16LE(q, i * 8 + c * 2);
+      qMin[c] = Math.min(qMin[c], q);
+      qMax[c] = Math.max(qMax[c], q);
+    }
+  }
+  const view = addView(data, { stride: 8, target: 34962 });
+  // For a normalized accessor, min/max are the stored integers (what three.js expects).
+  const accessor = addAccessor({ bufferView: view, componentType: SHORT, normalized: true, count, type: 'VEC3', min: qMin, max: qMax });
+  // Normalized values land in [-1, 1]: the node scales them back by `half` and moves them to `center`.
+  return { accessor, translation: center, scale: [half, half, half] };
+}
+
+/** Unit normals → normalized int8, padded to a 4-byte stride. */
+function quantizeNormals(values) {
+  const count = values.length / 3;
+  const data = Buffer.alloc(count * 4);
+  for (let i = 0; i < count; i++) {
+    const [x, y, z] = [values[i * 3], values[i * 3 + 1], values[i * 3 + 2]];
+    const l = Math.hypot(x, y, z) || 1;
+    [x, y, z].forEach((v, c) => data.writeInt8(Math.max(-127, Math.min(127, Math.round((v / l) * 127))), i * 4 + c));
+  }
+  const view = addView(data, { stride: 4, target: 34962 });
+  return addAccessor({ bufferView: view, componentType: BYTE, normalized: true, count, type: 'VEC3' });
+}
+
+/** Indices, copied as they are. */
+function copyIndices(index) {
+  const accessor = gltf.accessors[index];
+  const values = read(index);
+  const bytes = BYTES[accessor.componentType];
+  const data = Buffer.alloc(values.length * bytes);
+  values.forEach((v, i) => (bytes === 2 ? data.writeUInt16LE(v, i * 2) : bytes === 4 ? data.writeUInt32LE(v, i * 4) : data.writeUInt8(v, i)));
+  const view = addView(data, { target: 34963 });
+  return addAccessor({ bufferView: view, componentType: accessor.componentType, count: accessor.count, type: 'SCALAR' });
+}
+
+/* ── Convert ──────────────────────────────────────────────────────────── */
+
+const nodeOf = new Map();
+gltf.nodes.forEach((node, i) => {
+  if (node.mesh == null) return;
+  if (nodeOf.has(node.mesh)) throw new Error(`Mesh ${node.mesh} is used by more than one node.`);
+  if (node.matrix || node.translation || node.rotation || node.scale) throw new Error(`Mesh node ${i} has its own transform.`);
+  nodeOf.set(node.mesh, node);
+});
+
+gltf.meshes.forEach((mesh, m) => {
+  if (mesh.primitives.length !== 1) throw new Error(`Mesh ${m} has ${mesh.primitives.length} primitives; expected one.`);
+  const primitive = mesh.primitives[0];
+  const { POSITION, NORMAL } = primitive.attributes;
+  const position = quantizePositions(read(POSITION));
+  const attributes = { POSITION: position.accessor };
+  if (NORMAL != null) attributes.NORMAL = quantizeNormals(read(NORMAL));
+  primitive.attributes = attributes;
+  if (primitive.indices != null) primitive.indices = copyIndices(primitive.indices);
+  const node = nodeOf.get(m);
+  node.translation = position.translation;
+  node.scale = position.scale;
+});
+
+gltf.accessors = accessors;
+gltf.bufferViews = bufferViews;
+gltf.buffers = [{ byteLength: length }];
+gltf.extensionsUsed = ['KHR_mesh_quantization'];
+gltf.extensionsRequired = ['KHR_mesh_quantization'];
+
+/* ── Save ─────────────────────────────────────────────────────────────── */
+
+const pad = (buffer, byte) => Buffer.concat([buffer, Buffer.alloc((4 - (buffer.length % 4)) % 4, byte)]);
+const json = pad(Buffer.from(JSON.stringify(gltf), 'utf8'), 0x20);
+const body = pad(Buffer.concat(chunks), 0);
+const header = Buffer.alloc(12);
+header.writeUInt32LE(0x46546c67, 0);
+header.writeUInt32LE(2, 4);
+header.writeUInt32LE(12 + 8 + json.length + 8 + body.length, 8);
+const chunkHeader = (size, type) => {
+  const h = Buffer.alloc(8);
+  h.writeUInt32LE(size, 0);
+  h.writeUInt32LE(type, 4);
+  return h;
+};
+writeFileSync(output, Buffer.concat([header, chunkHeader(json.length, 0x4e4f534a), json, chunkHeader(body.length, 0x004e4942), body]));
+
+const mb = (n) => `${(n / 1024 / 1024).toFixed(1)} MB`;
+console.log(`${source} (${mb(glb.length)}) → ${output} (${mb(12 + 16 + json.length + body.length)})`);
