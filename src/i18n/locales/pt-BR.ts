@@ -660,6 +660,7 @@ export const ptBR: Messages = {
     countOne: '1 personagem',
     ages: '{count} Eras',
     cast: 'O elenco inteiro',
+    hint: 'Passe o cursor ou toque num rosto',
     filters: {
       label: 'Filtrar os personagens',
       era: 'Era',

@@ -654,6 +654,7 @@ export const en = {
     countOne: '1 character',
     ages: '{count} ages',
     cast: 'The whole cast',
+    hint: 'Point at a face, or tap it',
     filters: {
       label: 'Filter the characters',
       era: 'Age',

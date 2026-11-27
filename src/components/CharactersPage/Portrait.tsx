@@ -25,7 +25,7 @@ export function Portrait({ character, name, sizes, eager = false }: Props) {
       <img
         className="ch-portrait__img"
         src={image.small}
-        srcSet={image.small === image.src ? undefined : `${image.small} 960w, ${image.src} 1280w`}
+        srcSet={image.small === image.src ? undefined : `${image.small} 768w, ${image.src} 1122w`}
         sizes={image.small === image.src ? undefined : sizes}
         alt=""
         loading={eager ? 'eager' : 'lazy'}

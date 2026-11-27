@@ -62,8 +62,43 @@ export type Character = {
   people: PeopleId;
   /** Present once public/images/Characters/<id>.webp exists. */
   image?: CharacterImage;
+  /** Where the eyes are in the portrait, in percent of its width and height: the hero's wall crops to them. */
+  eyes: [number, number];
   /** object-position of the portrait inside its 4:5 frame, when it needs one. */
   focus?: string;
+};
+
+/** Where the eyes sit in each portrait (measured on the files in public/images/Characters). */
+const EYES: Record<CharacterId, [number, number]> = {
+  annatar: [60, 15],
+  aragorn: [60, 22],
+  arwen: [58, 21],
+  beren: [55, 19],
+  bilbo: [55, 20],
+  boromir: [60, 20],
+  earendil: [65, 15],
+  elrond: [66, 17],
+  eowyn: [52, 19],
+  faramir: [60, 23],
+  feanor: [56, 16],
+  frodo: [55, 22],
+  galadriel: [58, 22],
+  gandalf: [55, 26],
+  'gandalf-white': [55, 22],
+  gimli: [56, 18],
+  gollum: [60, 18],
+  isildur: [62, 20],
+  legolas: [60, 21],
+  luthien: [58, 17],
+  morgoth: [57, 16],
+  sam: [54, 23],
+  saruman: [60, 18],
+  smaug: [57, 20],
+  theoden: [52, 19],
+  thorin: [60, 19],
+  treebeard: [55, 22],
+  turin: [55, 22],
+  'witch-king': [70, 16],
 };
 
 const character = (id: CharacterId, era: EraId, people: PeopleId, focus?: string): Character => ({
@@ -71,6 +106,7 @@ const character = (id: CharacterId, era: EraId, people: PeopleId, focus?: string
   era,
   people,
   image: images[id],
+  eyes: EYES[id],
   focus,
 });
 

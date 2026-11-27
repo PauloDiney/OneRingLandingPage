@@ -86,14 +86,8 @@ export function CharactersPage() {
 
     const ctx = gsap.context(() => {
       gsap.matchMedia().add(MQ.motion, () => {
-        gsap
-          .timeline({ delay: 0.35, defaults: { ease: EASE_OUT } })
-          .from('.ch-hero__glow', { opacity: 0, scale: 0.8, duration: 3, ease: 'power2.out' }, 0)
-          .from('.ch-hero__kicker', { opacity: 0, y: 10, duration: 1.4 }, 0)
-          .from('.ch-hero__line', { yPercent: 110, duration: 1.9, stagger: 0.12 }, 0.15)
-          .from('.ch-hero__lead, .ch-hero__meta', { opacity: 0, y: 14, duration: 1.4, stagger: 0.1 }, 0.8)
-          .from('.ch-cast__label, .ch-cast__item', { opacity: 0, y: 10, duration: 1.1, stagger: 0.025 }, 1)
-          .from('.ch-filters', { opacity: 0, duration: 1.2 }, 1.2);
+        // The door animates itself (CharactersHero); the filters arrive after it.
+        gsap.from('.ch-filters', { opacity: 0, duration: 1.2, delay: 1.6, ease: EASE_OUT });
 
         gsap
           .timeline({ scrollTrigger: { trigger: '.ch-end', start: 'top 70%', toggleActions: PLAY_ONCE }, defaults: { ease: EASE_OUT } })
