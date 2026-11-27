@@ -344,26 +344,30 @@ def woodland_material(model, name, dark, light):
     return model.material(name,[1,1,1],img=img)
 
 
-def forest(model, name, mask, height, span_z, mat):
+def forest(model, name, mask, height, span_z, mat, clearings):
     # Sample clustered crowns inside the inked forest boundaries. Keep
     # riverbeds, rock faces and the settlement's clearing free of trees.
     rows, cols = np.nonzero((mask > .48) & (height > .009) & (height < .18))
-    ids = RNG.choice(len(rows), size=len(rows)//85, replace=False)
+    ids = RNG.choice(len(rows), size=round(len(rows)*1.6/85), replace=False)
     row, col = rows[ids], cols[ids]
     x, z = ((col+.5)/WIDTH-.5)*10, ((row+.5)/HEIGHT-.5)*span_z
-    keep = np.hypot(x-.32,z+.57) > .047
+    # Reserve room for the whole crown, including the irregular outer lobes.
+    tree_height = RNG.uniform(.012,.026,len(x))
+    r = tree_height * RNG.uniform(.7,1.3,len(x)) / 2
+    keep = np.ones(len(x), dtype=bool)
+    for c in clearings:
+        keep &= np.hypot(x-c['x'], z-c['z']) > c['radius'] + 1.14*r
     x, z, h = x[keep], z[keep], height[row[keep],col[keep]]
-    r = RNG.uniform(.010,.021,len(x))
-    stature = RNG.uniform(.84,1.3,len(x))
+    r, tree_height = r[keep], tree_height[keep]
     a = RNG.uniform(0,2*np.pi,len(x))[:,None] + np.arange(7)*2*np.pi/7
-    tint = RNG.uniform(.09,.91,len(x))[:,None]
+    tint = RNG.choice([.12,.36,.64,.88],len(x))[:,None]
     lobes = RNG.uniform(.81,1.14,a.shape)
     rings = [(.17,-.9,.04),(.115,.62,.12),(.48,.63,.24),(.99,1.02,.47),
              (.78,1.56,.72),(.31,1.93,.89),(.04,2.02,.97)]
     pts, uvs = [], []
     for radius, level, tone in rings:
         radius_at = r[:,None]*radius*lobes
-        lift = r[:,None]*stature[:,None]*(level+.12*np.sin(3*a))
+        lift = tree_height[:,None]*(level+.12*np.sin(3*a))/2.14
         pts.append(np.stack([x[:,None]+radius_at*np.cos(a), h[:,None]+lift,
                              z[:,None]+radius_at*np.sin(a)],axis=2))
         uvs.append(np.stack([tint+.045*np.sin(a),tone+.016*np.cos(a)],axis=2))
@@ -381,6 +385,9 @@ def forest(model, name, mask, height, span_z, mat):
     for side in range(3):
         np.add.at(norm,t[:,side],face)
     model.mesh(name,'scenery',v,normalize(norm),t,mat,np.stack(uvs,axis=1).reshape(-1,2))
+    # Trees are in random spatial order. A contiguous prefix gives compact
+    # devices half a forest without splitting any canopy or copying its buffers.
+    model.doc['nodes'][-1]['extras']['indicesPerTree'] = len(tris)*3
 
 
 def main():
@@ -415,12 +422,13 @@ def main():
         water_surface(model,height,span_z)
         canopy = woodland_material(model,'Woodland canopy',[48,71,53],[112,139,81])
         mallorn = woodland_material(model,'Mallorn canopy',[79,92,49],[177,166,94])
-        for name, cover in woods.items():
-            forest(model,name,cover,height,span_z,mallorn if name == 'Lothlorien' else canopy)
         shallow_beds(height).tofile(work/'height.bin')
         subprocess.run(['node','scripts/export-map-landmarks.mjs',str(work/'height.bin'),
                         str(work/'places.json'),str(WIDTH),str(HEIGHT),str(span_z)],cwd=ROOT,check=True)
         places = json.loads((work/'places.json').read_text(encoding='utf8'))
+        for name, cover in woods.items():
+            forest(model,name,cover,height,span_z,mallorn if name == 'Lothlorien' else canopy,
+                   places['clearings'])
         for m in places['meshes']:
             surface, normal = architecture_surface(m['name'])
             mat = model.material(m['name'],m['color'],m['roughness'],m['metallic'],

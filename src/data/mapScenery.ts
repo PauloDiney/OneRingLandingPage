@@ -1,3 +1,6 @@
+import { MAP_PLACES, type PlaceId } from './mapPlaces';
+import { MAP_REGIONS } from './mapRegions';
+
 /*
  * What grows on the atlas beyond the four great forests baked into the model
  * (Mirkwood, Fangorn, Lothlórien and the Old Forest): the lesser woods of the
@@ -51,3 +54,13 @@ export const OPEN: { id: string; keep: number; outline: [number, number][] }[] =
 
 /** Room kept clear around every place and landmark, in atlas units. */
 export const CLEARING = 0.045;
+
+// These miniatures extend beyond the standard clearing (the mill, Bree-hill,
+// city walls or gate towers). Radii include the outermost masonry and roofs.
+const footprints: Partial<Record<PlaceId, number>> = {
+  hobbiton: 0.062, bree: 0.072, 'minas-tirith': 0.082, 'barad-dur': 0.056, 'black-gate': 0.064,
+};
+export const CLEARINGS = [
+  ...MAP_PLACES.map(({ id, position: [x, z] }) => ({ x, z, radius: footprints[id] ?? CLEARING })),
+  ...MAP_REGIONS.map(({ position: [x, , z] }) => ({ x, z, radius: CLEARING })),
+];

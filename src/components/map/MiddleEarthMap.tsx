@@ -6,7 +6,6 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { gsap } from '../../lib/gsap';
 import { prefersReducedMotion } from '../../lib/media';
 import { MAP_REGIONS } from '../../data/mapRegions';
-import { MAP_PLACES } from '../../data/mapPlaces';
 import { MapModel, type MapFit } from './MapModel';
 import { MapHotspot } from './MapHotspot';
 import { MapPlaces } from './MapPlaces';
@@ -94,12 +93,6 @@ function Ambient({ enabled }: { enabled: boolean }) {
 
 type SceneProps = { shadows: boolean; debug: boolean; compact: boolean };
 
-/** Every place and region keeps a clearing: no tree grows through a city. */
-const CLEARINGS: [number, number][] = [
-  ...MAP_PLACES.map((p) => p.position),
-  ...MAP_REGIONS.map((r) => [r.position[0], r.position[2]] as [number, number]),
-];
-
 function Scene({ shadows, debug, compact }: SceneProps) {
   const { camera, gl, scene, size, invalidate } = useThree();
   const controls = useRef<OrbitControlsImpl>(null);
@@ -172,7 +165,6 @@ function Scene({ shadows, debug, compact }: SceneProps) {
           waterLevel: measured.waterLevel,
           halfX: measured.halfX,
           halfZ: measured.halfZ,
-          clear: CLEARINGS,
           compact,
         });
         if (debug) {
@@ -232,7 +224,7 @@ function Scene({ shadows, debug, compact }: SceneProps) {
       <directionalLight ref={rim} position={RIM.position} intensity={RIM.intensity} color={RIM.color} />
 
       <group ref={world}>
-        <MapModel ref={model} onReady={onReady} debug={debug} />
+        <MapModel ref={model} onReady={onReady} debug={debug} compact={compact} />
         {landmarks && <MapLandmarks pieces={landmarks} shadows={shadows} />}
         {scenery && <MapScenery scenery={scenery} shadows={shadows} />}
         {MAP_REGIONS.map((region) => (

@@ -19,6 +19,8 @@ import { terrainLods, type TerrainLods } from './mapTerrainLod';
 const useAtlasModel = () => useGLTF(MAP_URL, false, true, trackProgress);
 useGLTF.preload(MAP_URL, false, true, trackProgress);
 
+// Picking targets the land. Keep the BVH from reordering indices grouped by tree.
+const skipForestRaycast = () => {};
 
 export type MapFit = {
   bakedAtlas: boolean;
@@ -82,9 +84,10 @@ function gridHeights(surfaces: Mesh[], grid: [number, number], toAtlas: (v: Vect
 type Props = {
   onReady: (fit: MapFit) => void;
   debug: boolean;
+  compact: boolean;
 };
 
-export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, debug }, ref) {
+export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, debug, compact }, ref) {
   const { scene } = useAtlasModel();
   const gl = useThree((state) => state.gl);
   const bakedAtlas = scene.userData.bakedAtlas === true;
@@ -143,6 +146,12 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
     scene.traverse((o) => {
       const mesh = o as Mesh;
       if (!mesh.isMesh || mesh.userData.atlasRole === 'land-lod') return;
+      const perTree = mesh.userData.indicesPerTree;
+      if (perTree && mesh.geometry.index) {
+        mesh.raycast = skipForestRaycast;
+        const total = mesh.geometry.index.count;
+        mesh.geometry.setDrawRange(0, compact ? Math.ceil(total / perTree / 2) * perTree : total);
+      }
       const isWater = mesh.userData.atlasRole === 'water';
       if (terrain && water) mesh.material = isWater ? water : terrain;
       const material = mesh.material as MeshStandardMaterial;
@@ -192,7 +201,7 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
         waterLevel: sea.isEmpty() ? 0 : toAtlasY(sea.max.y),
       },
     };
-  }, [bakedAtlas, gl, scene, toAtlas]);
+  }, [bakedAtlas, compact, gl, scene, toAtlas]);
 
   // A passive effect: by now every ref in the scene (the group the entrance
   // moves, the lights it brightens) is attached.

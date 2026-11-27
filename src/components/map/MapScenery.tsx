@@ -13,8 +13,8 @@ const KINDS: SceneryKind[] = ['broadleaf', 'conifer', 'rock'];
  * shapes, the close ones the detailed shapes.
  */
 const BLOCK = 1.6;
-/** Distance from the camera to a block, in atlas units, under which its trees are drawn in detail. */
-const NEAR = 1.9;
+/** Detailed silhouettes become useful closer in at the new tree and gravel sizes. */
+const NEAR: Record<SceneryKind, number> = { broadleaf: 1.1, conifer: 1.1, rock: 0.65 };
 
 type Props = {
   scenery: Scenery;
@@ -37,11 +37,12 @@ function blocksOf(items: Instance[]): Block[] {
 }
 
 const placer = new Object3D();
+const up = new Vector3(0, 1, 0);
 function place(mesh: InstancedMesh, items: Instance[]) {
   items.forEach((item, i) => {
-    // Sunk a little: on a slope the foot must not hang over the ground.
-    placer.position.set(item.x, item.y - item.height * 0.06, item.z);
-    placer.rotation.set(0, item.turn, 0);
+    placer.position.set(item.x, item.y, item.z);
+    placer.quaternion.setFromUnitVectors(up, item.normal ?? up);
+    placer.rotateY(item.turn);
     placer.scale.set(item.width, item.height, item.width);
     placer.updateMatrix();
     mesh.setMatrixAt(i, placer.matrix);
@@ -69,7 +70,7 @@ function BlockMeshes({ block, near, far, material, kind, shadows }: { block: Blo
     const n = nearRef.current;
     const f = farRef.current;
     if (!n || !f) return;
-    const close = block.box.distanceToPoint(eye.setFromMatrixPosition(camera.matrixWorld)) < NEAR;
+    const close = block.box.distanceToPoint(eye.setFromMatrixPosition(camera.matrixWorld)) < NEAR[kind];
     n.visible = close;
     f.visible = !close;
   });

@@ -73,7 +73,7 @@ a jornada mostra **como foi atravessar**.
 - O GLB incorpora o relevo, a textura de cobertura do solo, as copas das florestas e as
   miniaturas. A versão editável fica em `models-src/Mapa3D.glb` e a rota serve a versão
   compactada em `public/Models/Mapa3D.glb` (posições e normais quantizadas e toda a
-  geometria comprimida com meshopt: 15,5 MB, contra 45 MB do mestre). O decodificador vem
+  geometria comprimida com meshopt: 15,9 MiB, contra 47,1 MiB do mestre). O decodificador vem
   dentro do bundle, sem CDN. Ambas abrem em visualizadores glTF.
 - O relevo é uma grade regular de 1024 × 728 vértices (1,5 milhão de triângulos, em 16
   blocos), gerada por `scripts/refine-terrain.mjs` a partir da malha escaneada, que era
@@ -85,10 +85,13 @@ a jornada mostra **como foi atravessar**.
 - **Vegetação e pedras** (`src/components/map/mapVegetation.ts`, dados em
   `src/data/mapScenery.ts`): além das quatro florestas do GLB, o atlas gera no navegador os
   bosques menores dos mapas da Terceira Era (Floresta de Chet, Matas dos Trolls, Drúadan,
-  Ithilien, Firien e outros), grupos de árvores e árvores soltas nos campos e às margens dos
-  rios, pinheiros nas encostas e pedras nos declives. Rohan, as Terras Castanhas, Dagorlad, os
-  Pântanos Mortos e Mordor ficam abertos, e cada lugar tem uma clareira. Tudo é determinístico
-  e desenhado com malhas instanciadas (uma chamada por tipo); no celular vai metade.
+  Ithilien, Firien e outros). As árvores medem de 0,012 a 0,026 unidade do atlas, com quatro
+  tons por espécie. Nos campos elas crescem em bosquetes e deixam Rohan aberto. As coníferas
+  são mais estreitas e escuras. A clareira de cada lugar protege a copa inteira e, nas
+  construções mais largas, alcança a muralha ou o telhado mais externo.
+  O cascalho tem de 0,003 a 0,008 unidade de largura, acompanha a inclinação do solo e fica
+  40% enterrado. No celular o atlas desenha metade de cada tipo e metade das árvores de
+  cada floresta do GLB. As medições e capturas estão no [registro da Etapa 1](planejamento/atlas-log.md).
 - **Desempenho.** O relevo tem três níveis de detalhe por bloco (`mapTerrainLod.ts`): a
   grade inteira de perto, metade e um quarto dos vértices de longe. Os níveis grosseiros
   reaproveitam os mesmos vértices na GPU (só o índice muda), e uma saia escondida sob cada
@@ -97,7 +100,7 @@ a jornada mostra **como foi atravessar**.
   blocos de 1,6 unidade: o que está fora da tela não é desenhado, e o que está longe usa
   formas simples. Se os quadros vierem muito mais lentos que o pedido, a animação ambiente
   baixa a resolução e, se ainda assim não der, para. Na visão geral, o quadro caiu de
-  2,5 milhões para cerca de 0,5 milhão de triângulos.
+  2,5 milhões para menos de 0,6 milhão de triângulos no desktop.
 - **Ambiente** (`src/components/map/mapAmbient.ts`): sombras de nuvens atravessam o mapa, as
   árvores balançam com o vento e a água corre devagar. No terreno, um grão fino aparece de
   perto e as encostas íngremes viram rocha em camadas, em vez da textura esticada. No celular

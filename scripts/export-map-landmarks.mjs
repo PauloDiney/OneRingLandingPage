@@ -19,6 +19,7 @@ const vite = await createServer({
 try {
   const { buildLandmarks, landmarkMaterials } = await vite.ssrLoadModule('/src/components/map/mapMiniatures.ts');
   const { MAP_PLACES } = await vite.ssrLoadModule('/src/data/mapPlaces.ts');
+  const { CLEARINGS } = await vite.ssrLoadModule('/src/data/mapScenery.ts');
   const paints = landmarkMaterials();
   const meshes = buildLandmarks(groundAt).map(({ paint, geometry }) => ({
     name: paint,
@@ -33,7 +34,7 @@ try {
   const places = MAP_PLACES.map(({ id, position: [x, z], category }) => ({
     name: id, translation: [x, groundAt(x, z), z], extras: { category },
   }));
-  writeFileSync(output, JSON.stringify({ meshes, places }));
+  writeFileSync(output, JSON.stringify({ meshes, places, clearings: CLEARINGS }));
 } finally {
   await vite.close();
 }

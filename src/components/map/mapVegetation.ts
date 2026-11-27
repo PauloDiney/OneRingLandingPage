@@ -1,6 +1,6 @@
-import { BufferGeometry, Color, ConeGeometry, CylinderGeometry, DodecahedronGeometry, Float32BufferAttribute, IcosahedronGeometry, OctahedronGeometry } from 'three';
+import { BufferGeometry, Color, ConeGeometry, CylinderGeometry, DodecahedronGeometry, Float32BufferAttribute, IcosahedronGeometry, OctahedronGeometry, Vector3 } from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { CLEARING, OPEN, WOODS, type WoodKind } from '../../data/mapScenery';
+import { CLEARINGS, OPEN, WOODS } from '../../data/mapScenery';
 
 /*
  * The atlas's vegetation and stones, generated once from the relief: the
@@ -8,13 +8,12 @@ import { CLEARING, OPEN, WOODS, type WoodKind } from '../../data/mapScenery';
  * country, pines on the foothills, stones on the slopes.
  *
  * Deterministic (a seeded random), so the land looks the same on every
- * visit. Everything is drawn as three instanced meshes: one draw call per
- * kind, however many trees.
+ * visit. Each visible block draws one instanced mesh per kind.
  */
 
 export type SceneryKind = 'broadleaf' | 'conifer' | 'rock';
 
-export type Instance = { x: number; y: number; z: number; height: number; width: number; turn: number; tint: Color };
+export type Instance = { x: number; y: number; z: number; height: number; width: number; turn: number; tint: Color; normal?: Vector3 };
 
 export type Scenery = Record<SceneryKind, Instance[]>;
 
@@ -25,8 +24,6 @@ type Options = {
   /** Half extents of the map. */
   halfX: number;
   halfZ: number;
-  /** Points that keep a clearing around them (places, landmarks). */
-  clear: [number, number][];
   /** Phones: fewer of everything. */
   compact: boolean;
 };
@@ -74,18 +71,25 @@ const smoothstep = (a: number, b: number, t: number) => {
   return c * c * (3 - 2 * c);
 };
 
-/** Colours, as tints over each kind's base (sRGB hex, converted by three). */
+/** Tree tints multiply the painted foliage and bark. Gravel uses the stone colours directly. */
 const TINTS = {
-  broadleaf: ['#ffffff', '#e8f0d8', '#d6e6c4', '#f0ead0', '#c8d8b8'],
-  conifer: ['#ffffff', '#dfe8dc', '#cfdcd2'],
-  rock: ['#ffffff', '#e9e4dc', '#d8d6d2'],
+  broadleaf: ['#f4f5db', '#d4e3b5', '#e6dba9', '#b9cea9'],
+  conifer: ['#e1e9dc', '#b7cebf', '#cbd7b7', '#a3bcae'],
+  rock: ['#8a857c', '#928c82', '#9b958b', '#a39d92'],
 };
 
-export function buildScenery({ heightAt, waterLevel, halfX, halfZ, clear, compact }: Options): Scenery {
+/** Tree height or unflattened gravel diameter, in atlas units. */
+const SIZE: Record<SceneryKind, [number, number]> = {
+  broadleaf: [0.012, 0.022],
+  conifer: [0.016, 0.026],
+  rock: [0.003, 0.008],
+};
+
+export function buildScenery({ heightAt, waterLevel, halfX, halfZ, compact }: Options): Scenery {
   const rand = random(3019);
   const pick = <T,>(list: T[]) => list[Math.floor(rand() * list.length)];
   const out: Scenery = { broadleaf: [], conifer: [], rock: [] };
-  const share = compact ? 0.5 : 1;
+  const accepted = { broadleaf: 0, conifer: 0, rock: 0 };
 
   /** Ground under a point and how steep it is (rise over run). */
   const ground = (x: number, z: number) => {
@@ -93,37 +97,35 @@ export function buildScenery({ heightAt, waterLevel, halfX, halfZ, clear, compac
     const y = heightAt(x, z);
     const dx = (heightAt(x + e, z) - heightAt(x - e, z)) / (2 * e);
     const dz = (heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e);
-    return { y, slope: Math.hypot(dx, dz) };
+    return { y, dx, dz, slope: Math.hypot(dx, dz) };
   };
 
-  const cleared = (x: number, z: number) => clear.some(([cx, cz]) => Math.hypot(x - cx, z - cz) < CLEARING);
+  const cleared = (x: number, z: number, reach: number) =>
+    CLEARINGS.some((c) => (x - c.x) ** 2 + (z - c.z) ** 2 < (c.radius + reach) ** 2);
   const openKeep = (x: number, z: number) => {
     for (const area of OPEN) if (inside([x, z], area.outline)) return area.keep;
     return 1;
   };
 
-  const plant = (kind: SceneryKind, x: number, z: number, y: number, size: [number, number]) => {
-    const height = size[0] + rand() * (size[1] - size[0]);
-    out[kind].push({
-      x,
-      y,
-      z,
-      height,
-      width: height * (0.85 + rand() * 0.35),
-      turn: rand() * Math.PI * 2,
-      tint: new Color(pick(TINTS[kind])),
-    });
+  const plant = (kind: SceneryKind, x: number, z: number, g: ReturnType<typeof ground>) => {
+    const rock = kind === 'rock';
+    const [lo, hi] = SIZE[kind];
+    const size = lo + rand() * (hi - lo);
+    const width = rock ? size : size * (0.7 + rand() * 0.6);
+    const height = rock ? size * (0.4 + rand() * 0.2) : size;
+    const turn = rand() * Math.PI * 2;
+    const tint = pick(TINTS[kind]);
+    // Includes the outermost moving crown as well as the trunk.
+    if (cleared(x, z, width * 0.65)) return;
+    // Same groves on both devices. Keep every second accepted instance per kind.
+    if (compact && accepted[kind]++ % 2 === 1) return;
+    const normal = rock ? new Vector3(-g.dx, 1, -g.dz).normalize() : undefined;
+    const y = normal ? g.y - 0.4 * height / normal.y : g.y - 0.06 * height;
+    out[kind].push({ x, y, z, height, width, turn, tint: new Color(tint), normal });
   };
 
-  const SIZE: Record<SceneryKind, [number, number]> = {
-    broadleaf: [0.022, 0.04],
-    conifer: [0.028, 0.048],
-    rock: [0.008, 0.02],
-  };
-
-  /** Dry, not too steep, not too high, and not in a clearing. */
-  const fits = (kind: WoodKind | 'rock', x: number, z: number) => {
-    if (cleared(x, z)) return null;
+  /** Dry, not too steep and not too high. */
+  const fits = (kind: SceneryKind, x: number, z: number) => {
     const g = ground(x, z);
     if (g.y < waterLevel + 0.004) return null;
     if (kind === 'rock') return g.slope > 0.35 && g.slope < 1.6 && g.y > 0.04 ? g : null;
@@ -137,7 +139,7 @@ export function buildScenery({ heightAt, waterLevel, halfX, halfZ, clear, compac
     const xs = wood.outline.map((p) => p[0]);
     const zs = wood.outline.map((p) => p[1]);
     const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-    const count = Math.round((x1 - x0) * (z1 - z0) * wood.density * 2.2 * share);
+    const count = Math.round((x1 - x0) * (z1 - z0) * wood.density * 2.2 * 1.6);
     for (let n = 0; n < count; n++) {
       const x = x0 + rand() * (x1 - x0);
       const z = z0 + rand() * (z1 - z0);
@@ -146,19 +148,21 @@ export function buildScenery({ heightAt, waterLevel, halfX, halfZ, clear, compac
       if (noise(x * 40, z * 40) < 0.22) continue;
       const kind = wood.kind === 'mixed' ? (rand() < 0.5 ? 'conifer' : 'broadleaf') : wood.kind;
       const g = fits(kind, x, z);
-      if (g) plant(kind, x, z, g.y, SIZE[kind]);
+      if (g) plant(kind, x, z, g);
     }
   }
 
   // The open country: one candidate per cell of a jittered grid.
-  const cell = compact ? 0.03 : 0.024;
+  const cell = 0.024;
   for (let gz = -halfZ; gz < halfZ; gz += cell) {
     for (let gx = -halfX; gx < halfX; gx += cell) {
       const x = gx + rand() * cell;
       const z = gz + rand() * cell;
       const keep = openKeep(x, z);
       if (!keep) continue;
-      const clump = smoothstep(0.5, 0.82, noise(x * 3.1 + 7, z * 3.1)) * 1.5 + 0.08;
+      // In sparse country keep fewer whole groves, with very few isolated trees.
+      const patch = noise(x * 5.2 + 11, z * 5.2);
+      const clump = 1.9 * smoothstep(0.51 + (1 - keep) * 0.12, 0.86, patch) ** 2 + 0.008;
       const g = ground(x, z);
       if (g.y < waterLevel + 0.004) continue;
       // Rivers draw trees to their banks.
@@ -166,22 +170,23 @@ export function buildScenery({ heightAt, waterLevel, halfX, halfZ, clear, compac
       const r = rand();
       if (g.y > 0.09 && g.y < 0.22 && g.slope < 1.05) {
         // Foothills and high valleys: pines.
-        if (r < 0.48 * clump * keep && !cleared(x, z)) plant('conifer', x, z, g.y, SIZE.conifer);
+        if (r < 0.48 * clump * Math.sqrt(keep)) plant('conifer', x, z, g);
       } else if (g.y <= 0.09 && g.slope < 0.6) {
-        if (r < 0.22 * clump * bank * keep && !cleared(x, z)) plant('broadleaf', x, z, g.y, SIZE.broadleaf);
+        if (r < 0.22 * clump * bank * Math.sqrt(keep)) plant('broadleaf', x, z, g);
       }
     }
   }
 
   // Stones on the slopes, in scree-like scatters.
-  const stoneCell = compact ? 0.05 : 0.035;
+  const stoneRand = random(3020);
+  const stoneCell = 0.035;
   for (let gz = -halfZ; gz < halfZ; gz += stoneCell) {
     for (let gx = -halfX; gx < halfX; gx += stoneCell) {
-      const x = gx + rand() * stoneCell;
-      const z = gz + rand() * stoneCell;
-      if (rand() > 0.35) continue;
+      const x = gx + stoneRand() * stoneCell;
+      const z = gz + stoneRand() * stoneCell;
+      if (stoneRand() > 0.175) continue;
       const g = fits('rock', x, z);
-      if (g) plant('rock', x, z, g.y, SIZE.rock);
+      if (g) plant('rock', x, z, g);
     }
   }
 
@@ -234,17 +239,33 @@ const bare = (g: BufferGeometry) => {
   return g;
 };
 
+/** Give both gravel meshes unit height with their lowest vertex at the origin. */
+function gravel(shape: BufferGeometry) {
+  const stone = smooth(shape.scale(1, 1, 0.85));
+  stone.computeBoundingBox();
+  const { min, max } = stone.boundingBox!;
+  stone.translate(0, -min.y, 0);
+  stone.scale(1, 1 / (max.y - min.y), 1);
+  return paint(stone, '#ffffff', 0.4, 0.85, 0.83);
+}
+
 /** Seen from afar: the same silhouettes with a fraction of the triangles. */
 function distantGeometry(kind: SceneryKind): BufferGeometry {
   if (kind === 'broadleaf') {
-    const trunk = paint(bare(new CylinderGeometry(0.05, 0.075, 0.42, 3, 1, true).translate(0, 0.13, 0)), '#59492f', 0, 0.34, 0.45);
-    const crown = paint(bare(lumpy(new IcosahedronGeometry(0.44, 0).scale(1, 0.88, 1).translate(0, 0.68, 0))), '#56703d', 0.3, 0.95, 0.42);
-    return mergeGeometries([trunk, crown])!;
+    // At this distance the trunk is narrower than a pixel. Taper the two
+    // lowest crown vertices into a foot, keeping a single 20-triangle silhouette.
+    const crown = lumpy(new IcosahedronGeometry(0.44, 0).scale(1, 0.88, 1).translate(0, 0.68, 0));
+    const p = crown.getAttribute('position');
+    for (let i = 0; i < p.count; i++) {
+      if (p.getY(i) < 0.4) p.setXYZ(i, p.getX(i) * 0.2, 0, p.getZ(i) * 0.2);
+    }
+    crown.computeVertexNormals();
+    return paint(crown, '#56703d', 0.1, 0.95, 0.42);
   }
   if (kind === 'conifer') {
     return paint(bare(new ConeGeometry(0.29, 0.92, 5, 1, true).translate(0, 0.54, 0)), '#33503a', 0.1, 0.8, 0.5);
   }
-  return paint(bare(smooth(new OctahedronGeometry(0.5, 0).scale(1, 0.6, 0.85).translate(0, 0.1, 0))), '#7d7870', -0.15, 0.35, 0.55);
+  return gravel(new OctahedronGeometry(0.5, 0));
 }
 
 /** The shape of a kind: `near` for the close views, `far` for everything else. */
@@ -261,5 +282,5 @@ export function sceneryGeometry(kind: SceneryKind, detail: 'near' | 'far' = 'nea
     const high = paint(bare(new ConeGeometry(0.21, 0.46, 7, 1, true).translate(0, 0.77, 0)), '#3a5a3f', 0.54, 0.95, 0.62);
     return mergeGeometries([trunk, low, high])!;
   }
-  return paint(bare(smooth(new DodecahedronGeometry(0.5, 0).scale(1, 0.62, 0.85).translate(0, 0.12, 0))), '#7d7870', -0.15, 0.35, 0.55);
+  return gravel(new DodecahedronGeometry(0.5, 0));
 }
