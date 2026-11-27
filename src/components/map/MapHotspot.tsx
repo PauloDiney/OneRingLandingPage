@@ -10,14 +10,14 @@ import { mapStore, useMapState } from './mapStore';
 type Props = {
   region: MapRegion;
   /** The terrain: a label hides when a mountain stands between it and the camera. */
-  occluder: RefObject<Object3D | null>;
+  occluders: RefObject<Object3D>[];
 };
 
 /**
  * A point on the land, a hairline, a name. No pins, no glow: the hotspot is
  * typography standing on the terrain.
  */
-export function MapHotspot({ region, occluder }: Props) {
+export function MapHotspot({ region, occluders }: Props) {
   const { t } = useLanguage();
   const ref = useRef<HTMLButtonElement>(null);
   const ready = useMapState((s) => s.phase === 'ready');
@@ -35,7 +35,7 @@ export function MapHotspot({ region, occluder }: Props) {
     // Lifted a hair off the surface, so the terrain under the point never counts as "in front".
     <Html
       position={[x, y + 0.015, z]}
-      occlude={[occluder as RefObject<Object3D>]}
+      occlude={occluders}
       onOcclude={(hidden) => ref.current?.toggleAttribute('data-occluded', hidden)}
       zIndexRange={[20, 0]}
       wrapperClass="hotspot-anchor"

@@ -36,6 +36,7 @@ function Scene({ shadows, debug }: SceneProps) {
   const sky = useRef<HemisphereLight>(null);
   const fog = useRef<Fog>(null);
   const fit = useRef<MapFit | null>(null);
+  const [occluders, setOccluders] = useState<MapFit['occluders']>([]);
   const [landmarks, setLandmarks] = useState<ReturnType<typeof buildLandmarks> | null>(null);
 
   useLayoutEffect(() => {
@@ -65,10 +66,11 @@ function Scene({ shadows, debug }: SceneProps) {
     (measured: MapFit) => {
       fit.current = measured;
       mapCamera.setGround(measured.groundAt);
+      setOccluders(measured.occluders);
       // The miniatures read the ground now, while the land still stands in
       // atlas space (the entrance below moves it).
       model.current?.updateWorldMatrix(true, true);
-      setLandmarks(buildLandmarks(measured.groundAt));
+      setLandmarks(measured.bakedAtlas ? null : buildLandmarks(measured.groundAt));
       frame();
       const w = world.current!;
       const lights = [key.current!, fill.current!, sky.current!];
@@ -124,10 +126,10 @@ function Scene({ shadows, debug }: SceneProps) {
         <MapModel ref={model} onReady={onReady} debug={debug} />
         {landmarks && <MapLandmarks pieces={landmarks} shadows={shadows} />}
         {MAP_REGIONS.map((region) => (
-          <MapHotspot key={region.id} region={region} occluder={model} />
+          <MapHotspot key={region.id} region={region} occluders={occluders} />
         ))}
         {/* Finer detail, revealed as the camera comes closer. */}
-        <MapPlaces occluder={model} />
+        <MapPlaces occluders={occluders} />
       </group>
 
       <OrbitControls

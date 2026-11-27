@@ -32,14 +32,14 @@ type Props = {
   place: MapPlace;
   /** Fading out before it unmounts. */
   leaving: boolean;
-  occluder: RefObject<Object3D | null>;
+  occluders: RefObject<Object3D>[];
 };
 
 /**
  * A place: a smaller point, a short hairline, a small tracked name. No index,
  * no subtitle, no ring — a quieter voice than the six regions above it.
  */
-export function MapPlaceHotspot({ place, leaving, occluder }: Props) {
+export function MapPlaceHotspot({ place, leaving, occluders }: Props) {
   const { t } = useLanguage();
   const ref = useRef<HTMLButtonElement>(null);
   const anchor = useMemo(() => anchorOf(place), [place]);
@@ -51,7 +51,7 @@ export function MapPlaceHotspot({ place, leaving, occluder }: Props) {
   return (
     <Html
       position={anchor}
-      occlude={[occluder as RefObject<Object3D>]}
+      occlude={occluders}
       onOcclude={(hidden) => ref.current?.toggleAttribute('data-occluded', hidden)}
       zIndexRange={[10, 0]}
       wrapperClass="place-anchor"

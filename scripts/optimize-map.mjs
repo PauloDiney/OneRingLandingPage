@@ -4,8 +4,7 @@
  *   node scripts/optimize-map.mjs [source.glb] [output.glb]
  *   (defaults: models-src/Mapa3D.glb → public/Models/Mapa3D.glb)
  *
- * - Drops TEXCOORD_0: the map has no texture, its colour is painted in the
- *   shader (src/components/map/mapTerrain.ts).
+ * - Preserves embedded images and packs the atlas UVs into normalized uint16.
  * - Quantizes POSITION to 16-bit and NORMAL to 8-bit integers
  *   (KHR_mesh_quantization). Each mesh's node carries the translation and
  *   scale that restore the original coordinates; three.js's GLTFLoader reads
@@ -162,6 +161,16 @@ gltf.meshes.forEach((mesh, m) => {
   const position = quantizePositions(read(POSITION));
   const attributes = { POSITION: position.accessor };
   if (NORMAL != null) attributes.NORMAL = quantizeNormals(read(NORMAL));
+  const uv = primitive.attributes.TEXCOORD_0;
+  if (uv != null && gltf.materials[primitive.material]?.pbrMetallicRoughness?.baseColorTexture) {
+    const values = read(uv);
+    const data = Buffer.alloc(values.length * 2);
+    values.forEach((v, i) => data.writeUInt16LE(Math.round(Math.min(1, Math.max(0, v)) * 65535), i * 2));
+    attributes.TEXCOORD_0 = addAccessor({
+      bufferView: addView(data, { stride: 4, target: 34962 }),
+      componentType: 5123, normalized: true, count: values.length / 2, type: 'VEC2',
+    });
+  }
   primitive.attributes = attributes;
   if (primitive.indices != null) primitive.indices = copyIndices(primitive.indices);
   const node = nodeOf.get(m);
@@ -169,6 +178,12 @@ gltf.meshes.forEach((mesh, m) => {
   node.scale = position.scale;
 });
 
+for (const image of gltf.images ?? []) {
+  if (image.bufferView == null) continue;
+  const view = gltf.bufferViews[image.bufferView];
+  const start = view.byteOffset ?? 0;
+  image.bufferView = addView(bin.subarray(start, start + view.byteLength), {});
+}
 gltf.accessors = accessors;
 gltf.bufferViews = bufferViews;
 gltf.buffers = [{ byteLength: length }];

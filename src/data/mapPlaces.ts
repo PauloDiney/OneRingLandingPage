@@ -26,6 +26,7 @@ export type MapPlaceTier = 'regional' | 'local';
 
 /** Every place has a name in each dictionary (`map.places.<id>.name`); the type keeps them in step. */
 export type PlaceId =
+  | 'annuminas' | 'old-forest' | 'caras-galadhon' | 'cair-andros' | 'nen-hithoel' | 'henneth-annun' | 'udun'
   | 'hobbiton' | 'buckland' | 'bree' | 'weathertop'
   | 'last-bridge' | 'ford-of-bruinen'
   | 'caradhras' | 'dimrill-dale' | 'lothlorien'
@@ -50,6 +51,8 @@ export type MapPlace = {
     distance?: number;
     elevation?: number;
     azimuth?: number;
+    /** Height above the terrain to frame the body of a tall miniature. */
+    targetHeight?: number;
   };
 };
 
@@ -84,55 +87,54 @@ export const PLACE_VIEW = { distance: 2, elevation: 30 } as const;
 /* ── Places ─────────────────────────────────────────────────────────────── */
 
 /*
- * ⚠ INITIAL APPROXIMATIONS — refine with DEBUG_MAP.
- * Derived from the six region anchors and the geography between them, not
- * surveyed on the model. Points marked TODO were seen to sit visibly off on
- * the terrain (see the note beside each); they are left as supplied.
- * Names are in src/i18n/locales (`map.places`).
+ * Third Age locations registered by eye to the relief, using the Brandywine,
+ * Anduin, mountain crests and lakes as control points (Fonstad, regional maps).
+ * Coordinates express geographic relationships at the scale of this model.
  */
 export const MAP_PLACES: MapPlace[] = [
   /* The Shire / Eriador */
-  { id: 'hobbiton', parentRegion: 'shire', category: 'settlement', tier: 'local', position: [-2.97, -1.36], label: 'left' },
-  // TODO refine with DEBUG_MAP: west of the large river from the northern lake (likely the Brandywine, x ≈ -1.88 here); Buckland lies on its east bank.
-  { id: 'buckland', parentRegion: 'shire', category: 'settlement', tier: 'local', position: [-2.62, -1.28], label: 'right' },
-  // TODO refine with DEBUG_MAP: west of that same river (x ≈ -1.98 here); Bree lies east of it.
-  { id: 'bree', parentRegion: 'shire', category: 'settlement', tier: 'regional', position: [-2.3, -1.46] },
-  { id: 'weathertop', parentRegion: 'shire', category: 'ruin', tier: 'regional', position: [-1.78, -1.58] },
+  { id: 'annuminas', parentRegion: 'shire', category: 'ruin', tier: 'local', position: [-2.33, -2.05] },
+  { id: 'old-forest', parentRegion: 'shire', category: 'natural', tier: 'local', position: [-1.77, -1.24] },
+  { id: 'hobbiton', parentRegion: 'shire', category: 'settlement', tier: 'local', position: [-2.3, -1.52], label: 'left', view: { distance: 1, elevation: 27 } },
+  { id: 'buckland', parentRegion: 'shire', category: 'settlement', tier: 'local', position: [-1.83, -1.32], label: 'right' },
+  { id: 'bree', parentRegion: 'shire', category: 'settlement', tier: 'regional', position: [-1.6, -1.43] },
+  { id: 'weathertop', parentRegion: 'shire', category: 'ruin', tier: 'regional', position: [-1.27, -1.16] },
 
   /* Rivendell */
-  { id: 'last-bridge', parentRegion: 'rivendell', category: 'landmark', tier: 'local', position: [-1.52, -1.47], label: 'left' },
-  { id: 'ford-of-bruinen', parentRegion: 'rivendell', category: 'landmark', tier: 'local', position: [-1.23, -1.5], label: 'right' },
+  { id: 'last-bridge', parentRegion: 'rivendell', category: 'landmark', tier: 'local', position: [-0.66, -1.38], label: 'left' },
+  { id: 'ford-of-bruinen', parentRegion: 'rivendell', category: 'landmark', tier: 'local', position: [-0.38, -1.58], label: 'right' },
 
   /* Moria / the Misty Mountains */
-  // TODO refine with DEBUG_MAP: on the western foothills (y 0.08); the Misty Mountains crest runs at x ≈ -0.25 here.
-  { id: 'caradhras', parentRegion: 'moria', category: 'natural', tier: 'local', position: [-0.68, -0.72] },
-  { id: 'dimrill-dale', parentRegion: 'moria', category: 'natural', tier: 'local', position: [-0.45, -0.5], label: 'right' },
-  { id: 'lothlorien', parentRegion: 'moria', category: 'landmark', tier: 'regional', position: [-0.15, -0.52] },
+  { id: 'caras-galadhon', parentRegion: 'moria', category: 'settlement', tier: 'local', position: [0.32, -0.57] },
+  { id: 'caradhras', parentRegion: 'moria', category: 'natural', tier: 'local', position: [-0.24, -0.7] },
+  { id: 'dimrill-dale', parentRegion: 'moria', category: 'natural', tier: 'local', position: [-0.1, -0.62], label: 'right' },
+  { id: 'lothlorien', parentRegion: 'moria', category: 'landmark', tier: 'regional', position: [0.13, -0.68] },
 
   /* Rohan */
-  { id: 'fangorn', parentRegion: 'rohan', category: 'natural', tier: 'local', position: [-0.03, 0.12] },
-  { id: 'isengard', parentRegion: 'rohan', category: 'fortress', tier: 'regional', position: [-0.68, 0.28] },
-  { id: 'edoras', parentRegion: 'rohan', category: 'city', tier: 'regional', position: [-0.08, 0.74] },
-  { id: 'helms-deep', parentRegion: 'rohan', category: 'fortress', tier: 'regional', position: [-0.5, 0.8] },
+  { id: 'fangorn', parentRegion: 'rohan', category: 'natural', tier: 'local', position: [-0.18, 0.12] },
+  { id: 'isengard', parentRegion: 'rohan', category: 'fortress', tier: 'regional', position: [-0.52, 0.43], view: { distance: 1.05, targetHeight: 0.05 } },
+  { id: 'edoras', parentRegion: 'rohan', category: 'city', tier: 'regional', position: [0.04, 0.72], view: { distance: 1, elevation: 35 } },
+  { id: 'helms-deep', parentRegion: 'rohan', category: 'fortress', tier: 'regional', position: [-0.42, 0.81] },
   { id: 'dunharrow', parentRegion: 'rohan', category: 'landmark', tier: 'local', position: [0.1, 1.04] },
 
   /* Gondor */
-  // TODO refine with DEBUG_MAP: ~0.33 west of the Anduin (x ≈ 0.96 here); the pillars stand on the river.
-  { id: 'argonath', parentRegion: 'gondor', category: 'landmark', tier: 'local', position: [0.63, 0.53], label: 'left' },
-  { id: 'amon-hen', parentRegion: 'gondor', category: 'ruin', tier: 'local', position: [0.77, 0.59], label: 'right' },
-  { id: 'minas-tirith', parentRegion: 'gondor', category: 'city', tier: 'regional', position: [1.34, 1.33], label: 'left' },
-  { id: 'osgiliath', parentRegion: 'gondor', category: 'ruin', tier: 'regional', position: [1.57, 1.34], label: 'right' },
-  { id: 'pelargir', parentRegion: 'gondor', category: 'city', tier: 'local', position: [1.17, 2.05] },
-  { id: 'dol-amroth', parentRegion: 'gondor', category: 'city', tier: 'local', position: [0.42, 2.14] },
+  { id: 'cair-andros', parentRegion: 'gondor', category: 'landmark', tier: 'local', position: [1.53, 1.31], label: 'left' },
+  { id: 'nen-hithoel', parentRegion: 'gondor', category: 'natural', tier: 'local', position: [0.96, 0.6], label: 'right' },
+  { id: 'henneth-annun', parentRegion: 'gondor', category: 'landmark', tier: 'local', position: [1.64, 1.1] },
+  { id: 'argonath', parentRegion: 'gondor', category: 'landmark', tier: 'local', position: [0.94, 0.55], label: 'left' },
+  { id: 'amon-hen', parentRegion: 'gondor', category: 'ruin', tier: 'local', position: [0.92, 0.66], label: 'right' },
+  { id: 'minas-tirith', parentRegion: 'gondor', category: 'city', tier: 'regional', position: [1.43, 1.53], label: 'left', view: { distance: 1, elevation: 38, azimuth: 35, targetHeight: 0.05 } },
+  { id: 'osgiliath', parentRegion: 'gondor', category: 'ruin', tier: 'regional', position: [1.54, 1.42], label: 'right' },
+  { id: 'pelargir', parentRegion: 'gondor', category: 'city', tier: 'local', position: [1.16, 2.17] },
+  { id: 'dol-amroth', parentRegion: 'gondor', category: 'city', tier: 'local', position: [-0.07, 1.78] },
 
   /* Mordor */
-  // TODO refine with DEBUG_MAP: on the flank of Mordor's mountain wall (y 0.22); the low ground begins west of x ≈ 1.65.
-  { id: 'dead-marshes', parentRegion: 'mordor', category: 'natural', tier: 'local', position: [1.82, 0.78], label: 'left' },
-  { id: 'black-gate', parentRegion: 'mordor', category: 'fortress', tier: 'regional', position: [2.25, 0.74], label: 'right' },
-  // TODO refine with DEBUG_MAP: east of the Ephel Dúath crest (x ≈ 1.87 here), inside Mordor; the Morgul Vale opens west.
-  { id: 'minas-morgul', parentRegion: 'mordor', category: 'city', tier: 'local', position: [2.06, 1.36], label: 'left' },
-  { id: 'cirith-ungol', parentRegion: 'mordor', category: 'fortress', tier: 'local', position: [2.18, 1.32], label: 'right' },
-  // TODO refine with DEBUG_MAP: on the flat plain (y 0.04); the model's isolated cone peaks at ≈ [2.35, 1.19].
-  { id: 'mount-doom', parentRegion: 'mordor', category: 'natural', tier: 'regional', position: [2.61, 1.44] },
-  { id: 'barad-dur', parentRegion: 'mordor', category: 'fortress', tier: 'regional', position: [3.02, 1.35] },
+  { id: 'udun', parentRegion: 'mordor', category: 'natural', tier: 'local', position: [2.04, 0.84] },
+  { id: 'dead-marshes', parentRegion: 'mordor', category: 'natural', tier: 'local', position: [1.49, 0.69], label: 'left' },
+  { id: 'black-gate', parentRegion: 'mordor', category: 'fortress', tier: 'regional', position: [1.93, 0.74], label: 'right', view: { distance: 1, elevation: 38, targetHeight: 0.035 } },
+  { id: 'minas-morgul', parentRegion: 'mordor', category: 'city', tier: 'local', position: [1.78, 1.48], label: 'left' },
+  { id: 'cirith-ungol', parentRegion: 'mordor', category: 'fortress', tier: 'local', position: [1.88, 1.45], label: 'right' },
+  // Anchor on the southeastern rim: the crater floor is hidden from the regional view.
+  { id: 'mount-doom', parentRegion: 'mordor', category: 'natural', tier: 'regional', position: [2.358, 1.207], label: 'left' },
+  { id: 'barad-dur', parentRegion: 'mordor', category: 'fortress', tier: 'regional', position: [2.68, 1.1], label: 'right', view: { distance: 1.12, elevation: 28, targetHeight: 0.10 } },
 ];

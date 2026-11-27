@@ -36,7 +36,7 @@ O projeto é um app Vite multipágina. Cada página tem seu próprio HTML e entr
 | Rota | Entry | O que é |
 |---|---|---|
 | `/` | `index.html` → `src/main.tsx` | **O filme.** Landing page com o vídeo controlado pelo scroll, seguido das seções editoriais. |
-| `/map/` | `map/index.html` → `src/map.tsx` | **O atlas.** Mapa 3D interativo (`public/Models/Mapa3D.glb`), com 6 regiões e 27 lugares marcados. Aceita `?region=<id>` para voar direto a uma região. |
+| `/map/` | `map/index.html` → `src/map.tsx` | **O atlas.** Mapa 3D interativo (`public/Models/Mapa3D.glb`), com 6 regiões e 33 lugares marcados. Aceita `?region=<id>` para voar direto a uma região. |
 | `/regions/` | `regions/index.html` → `src/regions.tsx` | **As regiões.** Um capítulo por região (Condado, Valfenda, Moria, Rohan, Gondor e Mordor), cada um com composição e movimento próprios. |
 | `/journey/` | `journey/index.html` → `src/journey.tsx` | **A jornada.** Narrativa contínua em 10 etapas, do Condado à Montanha da Perdição, com linha de progresso e rota desenhada pelo scroll. |
 
@@ -65,25 +65,30 @@ a jornada mostra **como foi atravessar**.
   disso existe no build de produção.
 - As posições ficam em `src/data/mapRegions.ts` e `src/data/mapPlaces.ts`, em TypeScript
   puro, sem three.js. A jornada usa as mesmas coordenadas.
-- **A cor é pintada no shader** (`src/components/map/mapTerrain.ts`), sem textura: altura
-  (campo, relva, terra, pedra, neve), inclinação (encostas viram rocha) e zonas suaves por
-  região (o verde do Condado, o dourado de Rohan, as florestas, os Pântanos Mortos, a cinza
-  de Mordor). Os leitos dos rios ficam abaixo do nível do mar no modelo, e o shader os pinta
-  de azul; o mar é sombreado pela profundidade. Para mudar uma cor ou uma zona, edite
-  `PALETTE`, `ZONES` e `SEA` nesse arquivo.
-- **Miniaturas** (`src/components/map/mapMiniatures.ts`): Vila dos Hobbits, Bri, Valfenda,
-  Edoras, Orthanc, Minas Tirith, Barad-dûr e a Montanha da Perdição, montadas com formas
-  simples do three.js (sem arquivo de modelo) e unidas numa malha por material: poucas
-  chamadas de desenho e alguns milhares de triângulos. Cada uma se apoia no chão medido
-  no lugar do atlas a que pertence (`mapPlaces.ts` / `mapRegions.ts`).
-- **O modelo servido é otimizado.** O original fica em `models-src/Mapa3D.glb` (27MB), e
-  `public/Models/Mapa3D.glb` (14MB) é gerado por um script sem dependências, que descarta
-  as UVs (o mapa não tem textura) e quantiza posições e normais (`KHR_mesh_quantization`,
-  lido nativamente pelo three.js, sem decoder). Depois de trocar o modelo, rode:
+- O GLB incorpora o relevo, a textura de cobertura do solo, as copas das florestas e as
+  miniaturas. A versão editável fica em `models-src/Mapa3D.glb` e a rota serve a versão
+  compactada em `public/Models/Mapa3D.glb`. Ambas abrem em visualizadores glTF.
+- A cor do terreno tem 4096 × 3072 pixels. O gerador combina as quatro amostras de
+  `models-src/ground-materials.png` conforme bioma e inclinação. Mapas de normais
+  dão relevo aos detalhes sob a luz da cena. As miniaturas também usam materiais
+  próprios para cantaria, madeira e telhados. Clique no nome de uma fortaleza ou
+  de uma cidade como Minas Tirith para ver a arquitetura de perto.
+- O recorte corresponde ao noroeste da Terra-média no fim da Terceira Era. As referências
+  de Karen Wynn Fonstad incluem as pranchas regionais (páginas 143–178 do PDF), o perfil de
+  Orodruin (277) e o mapa de vegetação (358). As texturas foram geradas para este modelo.
+  Os lugares são posicionados em relação aos rios, lagos e cristas da malha. As construções
+  têm escala ampliada para permitir a identificação na vista regional.
+- Para reconstruir o modelo a partir do backup, instale as dependências do projeto e
+  disponibilize Python com NumPy e Pillow. Na raiz do repositório, execute os comandos abaixo.
+  Para compactar uma edição feita diretamente no GLB mestre, basta o segundo comando.
 
   ```bash
+  python scripts/remodel-map.py backups/atlas-antes-da-remodelagem-2026-11-27.zip models-src/Mapa3D.glb
   node scripts/optimize-map.mjs
   ```
+
+- A cópia de segurança inclui os dois GLBs anteriores e os arquivos da visualização original.
+  Para restaurá-la, extraia o ZIP na raiz de uma cópia do projeto, preservando os caminhos.
 
 ### A jornada (`/journey/`)
 

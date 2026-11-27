@@ -322,7 +322,7 @@ export const mapCamera = {
     const facing = current?.azimuth ?? overview.azimuth;
     const azimuth = place.view?.azimuth ?? (selected ? facing : Math.max(-LIMITS.azimuthRange, Math.min(LIMITS.azimuthRange, facing)));
     const view: MapView = {
-      target: [x, groundAt(x, z), z],
+      target: [x, groundAt(x, z) + (place.view?.targetHeight ?? 0), z],
       distance: (place.view?.distance ?? PLACE_VIEW.distance) * k,
       elevation: place.view?.elevation ?? PLACE_VIEW.elevation,
       azimuth,

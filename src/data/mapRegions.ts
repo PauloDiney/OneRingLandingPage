@@ -4,7 +4,7 @@
  * ── Atlas space ───────────────────────────────────────────────────────────
  * Mapa3D.glb is centred on the origin and scaled so its longest side spans
  * ATLAS_WIDTH units, whatever its own units are (MapModel.tsx measures it with
- * a Box3). Heights are then multiplied by RELIEF. In that space:
+ * a Box3). The baked relief already includes vertical exaggeration. In that space:
  *
  *     x  west (−5)  →  east (+5)
  *     z  north (−3.6) → south (+3.6)
@@ -27,7 +27,7 @@ export const MAP_URL = '/Models/Mapa3D.glb';
 export const ATLAS_WIDTH = 10;
 
 /**
- * Vertical exaggeration. The model's relief is about 8% of its width —
+ * Vertical exaggeration for legacy, unbaked terrain. The model's relief is about 8% of its width —
  * true to the source, but flat under light. A classic cartographic lift
  * makes the mountains read without distorting the plan.
  */
@@ -83,37 +83,37 @@ export const MAP_REGIONS: MapRegion[] = [
   {
     id: 'shire',
     index: '01',
-    position: [-2.82, 0.04, -1.31], // TODO: refine with DEBUG_MAP
+    position: [-2.34, 0.008, -1.42],
     view: { distance: 3.8, elevation: 36, azimuth: -12 },
   },
   {
     id: 'rivendell',
     index: '02',
-    position: [-1.1, 0.05, -1.51], // TODO: refine with DEBUG_MAP
+    position: [-0.26, 0.002, -1.65],
     view: { distance: 3.6, elevation: 35, azimuth: 16 },
   },
   {
     id: 'moria',
     index: '03',
-    position: [-0.6, 0.14, -0.55], // TODO: refine with DEBUG_MAP
+    position: [-0.49, 0.120, -0.61],
     view: { distance: 3.6, elevation: 34, azimuth: -18 },
   },
   {
     id: 'rohan',
     index: '04',
-    position: [-0.1, 0.14, 0.55], // TODO: refine with DEBUG_MAP
+    position: [-0.1, 0.152, 0.55],
     view: { distance: 4, elevation: 36, azimuth: 10 },
   },
   {
     id: 'gondor',
     index: '05',
-    position: [0.91, 0.04, 1.61], // TODO: refine with DEBUG_MAP
+    position: [0.91, 0.041, 1.61],
     view: { distance: 3.8, elevation: 35, azimuth: -14 },
   },
   {
     id: 'mordor',
     index: '06',
-    position: [2.71, 0.08, 1.5], // TODO: refine with DEBUG_MAP
+    position: [2.71, 0.036, 1.5],
     view: { distance: 4.2, elevation: 36, azimuth: 14 },
   },
 ];

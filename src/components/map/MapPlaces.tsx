@@ -32,11 +32,11 @@ type Shown = { place: MapPlace; leaving: boolean };
 
 type Props = {
   /** The terrain, for occlusion. */
-  occluder: RefObject<Object3D | null>;
+  occluders: RefObject<Object3D>[];
 };
 
 /** The progressive layer: places arrive and leave as the camera comes and goes. */
-export function MapPlaces({ occluder }: Props) {
+export function MapPlaces({ occluders }: Props) {
   const ready = useMapState((s) => s.phase === 'ready');
   const level = useMapState((s) => s.detailLevel);
   const selected = useMapState((s) => s.selected);
@@ -84,7 +84,7 @@ export function MapPlaces({ occluder }: Props) {
   return (
     <>
       {shown.map(({ place, leaving }) => (
-        <MapPlaceHotspot key={place.id} place={place} leaving={leaving} occluder={occluder} />
+        <MapPlaceHotspot key={place.id} place={place} leaving={leaving} occluders={occluders} />
       ))}
     </>
   );

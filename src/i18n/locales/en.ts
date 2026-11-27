@@ -284,6 +284,13 @@ export const en = {
       ruin: 'Ruin',
     },
     places: {
+      'annuminas': { name: 'Annúminas' },
+      'old-forest': { name: 'Old Forest' },
+      'caras-galadhon': { name: 'Caras Galadhon' },
+      'cair-andros': { name: 'Cair Andros' },
+      'nen-hithoel': { name: 'Nen Hithoel' },
+      'henneth-annun': { name: 'Henneth Annûn' },
+      'udun': { name: 'Udûn' },
       hobbiton: { name: 'Hobbiton' },
       buckland: { name: 'Buckland' },
       bree: { name: 'Bree' },

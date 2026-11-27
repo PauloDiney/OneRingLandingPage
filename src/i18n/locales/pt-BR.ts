@@ -292,6 +292,13 @@ export const ptBR: Messages = {
       ruin: 'Ruína',
     },
     places: {
+      'annuminas': { name: 'Annúminas' },
+      'old-forest': { name: 'Floresta Velha' },
+      'caras-galadhon': { name: 'Caras Galadhon' },
+      'cair-andros': { name: 'Cair Andros' },
+      'nen-hithoel': { name: 'Nen Hithoel' },
+      'henneth-annun': { name: 'Henneth Annûn' },
+      'udun': { name: 'Udûn' },
       hobbiton: { name: 'Vila dos Hobbits' },
       buckland: { name: 'Terra dos Buques' },
       bree: { name: 'Bri' },

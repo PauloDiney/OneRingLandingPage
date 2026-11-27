@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { Box3, Matrix4, Mesh, Raycaster, Vector2, Vector3, type Group, type Material } from 'three';
-import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { Box3, Matrix4, Mesh, Raycaster, Vector2, Vector3, type Group, type Material, type MeshStandardMaterial } from 'three';
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Bvh, useGLTF } from '@react-three/drei';
 import { ATLAS_WIDTH, MAP_URL, RELIEF, type Vec3 } from '../../data/mapRegions';
 import { trackProgress } from './mapProgress';
@@ -8,11 +8,8 @@ import { mapStore } from './mapStore';
 import { seaMaterial, terrainMaterial } from './mapTerrain';
 
 /*
- * Mapa3D.glb: 35 terrain tiles on a grey "Mesher" material and three ocean
- * tiles on "oceon", no textures. The file served is the source model
- * (models-src/) after scripts/optimize-map.mjs: quantized, which three.js
- * reads natively. Loaded once (useGLTF caches it), never cloned; only its
- * materials are replaced, by the painted terrain and the sea of mapTerrain.ts.
+ * The remodelled GLB carries its relief, albedo, forest canopy and monuments.
+ * Older, untextured exports use the procedural materials and runtime miniatures.
  */
 
 // Neither Draco nor meshopt is used, so neither decoder is ever fetched (drei's Draco default is a CDN).
@@ -21,6 +18,8 @@ useGLTF.preload(MAP_URL, false, false, trackProgress);
 
 
 export type MapFit = {
+  bakedAtlas: boolean;
+  occluders: { current: Mesh }[];
   /** Half extents of the map in atlas space. */
   halfX: number;
   halfZ: number;
@@ -37,6 +36,8 @@ type Props = {
 
 export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, debug }, ref) {
   const { scene } = useAtlasModel();
+  const gl = useThree((state) => state.gl);
+  const bakedAtlas = scene.userData.bakedAtlas === true;
   const [marker, setMarker] = useState<Vec3 | null>(null);
   const root = useRef<Group>(null);
   useImperativeHandle(ref, () => root.current!, []);
@@ -44,7 +45,7 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
   // scaled as it comes in, and the colours must not slide with it.
   const toAtlas = useMemo(() => new Matrix4(), []);
   useFrame(() => {
-    if (root.current) toAtlas.copy(root.current.matrixWorld).invert();
+    if (!bakedAtlas && root.current) toAtlas.copy(root.current.matrixWorld).invert();
   });
 
   // Measure the model as it is, then derive the atlas transform from it:
@@ -60,29 +61,35 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
       }
     });
     scene.updateMatrixWorld(true);
-    const box = new Box3().setFromObject(scene);
+    const land = new Box3();
+    const sea = new Box3();
+    const surfaces: Mesh[] = [];
+    scene.traverse((o) => {
+      if (!(o as Mesh).isMesh || o.userData.atlasRole === 'scenery') return;
+      surfaces.push(o as Mesh);
+      (o.userData.atlasRole === 'land' ? land : sea).expandByObject(o);
+    });
+    const box = land.clone().union(sea);
     const size = box.getSize(new Vector3());
     const center = box.getCenter(new Vector3());
     const scale = ATLAS_WIDTH / Math.max(size.x, size.z);
-
-    const land = new Box3();
-    const sea = new Box3();
-    scene.traverse((o) => {
-      if (!(o as Mesh).isMesh) return;
-      (o.userData.atlasRole === 'land' ? land : sea).expandByObject(o);
-    });
+    const relief = bakedAtlas ? 1 : RELIEF;
     // Sea level is y = 0: the plains stand just above it, the peaks well above.
-    const y0 = sea.isEmpty() ? land.min.y : sea.max.y;
-    const toAtlasY = (y: number) => (y - y0) * scale * RELIEF;
+    const y0 = bakedAtlas ? 0 : sea.isEmpty() ? land.min.y : sea.max.y;
+    const toAtlasY = (y: number) => (y - y0) * scale * relief;
     const top = toAtlasY(land.max.y);
 
-    const terrain = terrainMaterial(new Vector2(top * 0.04, top * 0.85), toAtlas);
-    const water = seaMaterial(toAtlas);
+    const terrain = bakedAtlas ? null : terrainMaterial(new Vector2(top * 0.04, top * 0.85), toAtlas);
+    const water = bakedAtlas ? null : seaMaterial(toAtlas);
     scene.traverse((o) => {
       const mesh = o as Mesh;
       if (!mesh.isMesh) return;
       const isWater = mesh.userData.atlasRole === 'water';
-      mesh.material = isWater ? water : terrain;
+      if (terrain && water) mesh.material = isWater ? water : terrain;
+      const material = mesh.material as MeshStandardMaterial;
+      for (const texture of [material.map, material.normalMap]) {
+        if (texture) texture.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
+      }
       mesh.castShadow = !isWater;
       mesh.receiveShadow = true;
     });
@@ -93,16 +100,16 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
     const from = new Vector3();
     const groundAt = (x: number, z: number) => {
       ray.set(from.set(x, top + 10, z), down);
-      const hit = ray.intersectObject(scene, true)[0];
+      const hit = ray.intersectObjects(surfaces, false)[0];
       return hit ? hit.point.y : 0;
     };
 
     return {
-      scale: [scale, scale * RELIEF, scale] as Vec3,
-      position: [-center.x * scale, -y0 * scale * RELIEF, -center.z * scale] as Vec3,
-      info: { halfX: (size.x * scale) / 2, halfZ: (size.z * scale) / 2, top, groundAt },
+      scale: [scale, scale * relief, scale] as Vec3,
+      position: [-center.x * scale, -y0 * scale * relief, -center.z * scale] as Vec3,
+      info: { bakedAtlas, occluders: surfaces.map((current) => ({ current })), halfX: (size.x * scale) / 2, halfZ: (size.z * scale) / 2, top, groundAt },
     };
-  }, [scene, toAtlas]);
+  }, [bakedAtlas, gl, scene, toAtlas]);
 
   // A passive effect: by now every ref in the scene (the group the entrance
   // moves, the lights it brightens) is attached.
