@@ -1,0 +1,930 @@
+/*
+ * Personagens: an art book's gallery. Ink throughout, bone type, the gold
+ * kept for marks. Each age is a spread: its numeral and name held to the
+ * left, the portraits in three staggered columns beside it.
+ */
+
+.ch {
+  position: relative;
+  background: var(--c-black);
+  color: var(--c-bone);
+}
+
+/* ── The door ──────────────────────────────────────────────────────────── */
+
+.ch-hero {
+  position: relative;
+  padding: calc(var(--nav-h) + 11svh) var(--margin) 8svh;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: 11svh;
+  overflow: clip;
+}
+
+/* A low gold light behind the title, the only colour on the page before the portraits. */
+.ch-hero__glow {
+  position: absolute;
+  top: -20vw;
+  right: -12vw;
+  width: 70vw;
+  height: 70vw;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(184, 155, 94, 0.13), rgba(184, 155, 94, 0.04) 55%, rgba(184, 155, 94, 0) 100%);
+  pointer-events: none;
+}
+
+.ch-hero__inner {
+  position: relative;
+  grid-column: 1 / span 9;
+}
+
+.ch-hero__kicker {
+  display: flex;
+  gap: 0.75em;
+  margin: 0 0 3.5svh;
+  color: var(--c-ash);
+}
+
+.ch-hero__title {
+  font-size: clamp(4.5rem, 15vw, 15rem);
+  line-height: 0.84;
+}
+
+.ch-hero__line {
+  padding-top: 0.08em;
+}
+
+.ch-hero__line--em {
+  padding-left: 0.6em;
+  color: #c9c6bf;
+  line-height: 0.92;
+}
+
+.ch-hero__lead {
+  max-width: 30ch;
+  margin-top: 5svh;
+  color: #d6d3cc;
+}
+
+.ch-hero__meta {
+  display: flex;
+  gap: 0.9em;
+  margin-top: 3svh;
+  color: var(--c-stone);
+}
+
+/* The cast, as a running line of names. */
+.ch-cast {
+  position: relative;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  padding-top: 2rem;
+  border-top: 1px solid var(--line-dark);
+}
+
+.ch-cast__label {
+  grid-column: 1 / span 3;
+  color: var(--c-ash);
+  padding-top: 0.45rem;
+}
+
+.ch-cast__list {
+  grid-column: 4 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.2rem;
+}
+
+.ch-cast__item {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.ch-cast__item:not(:last-child)::after {
+  content: '·';
+  padding-inline: 0.6em;
+  color: var(--c-stone);
+}
+
+.ch-cast__name {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 1.45vw, 1.55rem);
+  line-height: 1.35;
+  color: var(--c-ash);
+  text-align: left;
+  transition: color 0.4s var(--ease-out);
+}
+
+.ch-cast__epithet {
+  font-style: italic;
+}
+
+.ch-cast__name:hover,
+.ch-cast__name:focus-visible {
+  color: var(--c-gold);
+}
+
+/* ── The filters ───────────────────────────────────────────────────────── */
+
+.ch-filters {
+  position: sticky;
+  top: var(--nav-h);
+  z-index: 600;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 2rem;
+  padding: 0.9rem var(--margin);
+  background: rgba(5, 5, 5, 0.88);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-block: 1px solid var(--line-dark);
+}
+
+.ch-filters__inner {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.ch-filters__row {
+  display: flex;
+  align-items: baseline;
+  gap: 1.4rem;
+  min-width: 0;
+}
+
+.ch-filters__label {
+  flex: none;
+  width: 4.5rem;
+  color: var(--c-stone);
+}
+
+.ch-filters__chips {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.6rem;
+  min-width: 0;
+}
+
+.ch-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45em;
+  padding-block: 0.5rem;
+  color: var(--c-ash);
+  white-space: nowrap;
+  transition: color 0.4s var(--ease-out);
+}
+
+.ch-chip:hover,
+.ch-chip:focus-visible,
+.ch-chip[aria-pressed='true'] {
+  color: var(--c-bone);
+}
+
+/* The choice in force is underlined, like the atlas's tabs. */
+.ch-chip[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.25rem;
+  height: 1px;
+  background: var(--c-gold);
+}
+
+.ch-chip__count {
+  font-size: 0.5625rem;
+  color: var(--c-stone);
+}
+
+.ch-chip:disabled {
+  color: #4b4b48;
+  cursor: default;
+}
+
+.ch-chip:disabled .ch-chip__count {
+  color: #3d3d3b;
+}
+
+.ch-filters__count {
+  padding-bottom: 0.55rem;
+  color: var(--c-stone);
+  white-space: nowrap;
+}
+
+/* ── The gallery ───────────────────────────────────────────────────────── */
+
+.ch-gallery {
+  padding-inline: var(--margin);
+  outline: none;
+}
+
+.ch-era {
+  --ch-offset: clamp(3rem, 7vw, 8rem);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  padding: 14svh 0 10svh;
+}
+
+.ch-era + .ch-era {
+  border-top: 1px solid var(--line-dark);
+}
+
+/* The age, held beside its portraits while they pass. */
+.ch-era__head {
+  grid-column: 1 / span 3;
+  align-self: start;
+  position: sticky;
+  top: calc(var(--nav-h) + 9rem);
+}
+
+.ch-era__mark {
+  font-size: clamp(5rem, 9vw, 10rem);
+  color: var(--c-gold);
+  opacity: 0.85;
+}
+
+.ch-era__name {
+  margin-top: 1.4rem;
+  font-size: clamp(2rem, 3vw, 3.3rem);
+  line-height: 1;
+}
+
+.ch-era__line {
+  padding-top: 0.06em;
+}
+
+.ch-era__span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.7em;
+  margin-top: 1.2rem;
+  color: var(--c-stone);
+}
+
+/* Three columns, the middle one let down: the rhythm of a printed plate section. */
+.ch-grid {
+  grid-column: 4 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(1.25rem, 2.6vw, 3rem);
+  row-gap: clamp(3.5rem, 7vw, 7rem);
+  padding-bottom: var(--ch-offset);
+}
+
+/* The offset lives on the li; GSAP moves the article inside it. */
+.ch-card:nth-child(3n + 2) {
+  translate: 0 var(--ch-offset);
+}
+
+/* ── A card ────────────────────────────────────────────────────────────── */
+
+.ch-card__inner {
+  position: relative;
+}
+
+.ch-card__frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--c-ink-2);
+  container-type: inline-size;
+}
+
+.ch-portrait__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 1.4s var(--ease-out), filter 0.8s var(--ease-out);
+}
+
+.ch-card__frame .ch-portrait__img {
+  filter: saturate(0.85) brightness(0.92);
+}
+
+.ch-card:hover .ch-portrait__img {
+  scale: 1.045;
+  filter: saturate(1) brightness(1);
+}
+
+/* No portrait yet: a dark plate with the initial, like an empty frame in a book. */
+.ch-portrait__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(120% 90% at 62% 30%, #1d1c19 0%, #101010 55%, #0a0a0a 100%);
+  box-shadow: inset 0 0 0 1px var(--line-dark);
+  overflow: hidden;
+}
+
+.ch-portrait__initial {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 58cqw;
+  line-height: 1;
+  color: rgba(184, 155, 94, 0.32);
+  translate: 0.04em -0.04em;
+  transition: color 0.8s var(--ease-out), scale 1.4s var(--ease-out);
+}
+
+.ch-card:hover .ch-portrait__initial {
+  color: rgba(184, 155, 94, 0.6);
+  scale: 1.04;
+}
+
+.ch-portrait__soon {
+  position: absolute;
+  left: 0.9rem;
+  bottom: 0.8rem;
+  font-size: 0.5625rem;
+  color: var(--c-stone);
+  opacity: 0.75;
+}
+
+.ch-card__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.1rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line-dark);
+  color: var(--c-stone);
+}
+
+.ch-card__people {
+  font-size: 0.5625rem;
+  letter-spacing: 0.18em;
+  text-align: right;
+}
+
+.ch-card__name {
+  margin-top: 0.7rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.2vw, 2.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.ch-card__open {
+  text-align: left;
+  transition: color 0.4s var(--ease-out);
+}
+
+/* The name is the control, and its hit area is the whole card. */
+.ch-card__open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.ch-card__open:focus-visible {
+  outline: none;
+}
+
+.ch-card__open:focus-visible::after {
+  outline: 1px solid var(--c-bone);
+  outline-offset: 8px;
+}
+
+.ch-card:hover .ch-card__open,
+.ch-card__open:focus-visible {
+  color: var(--c-gold);
+}
+
+.ch-card__epithet {
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.05rem, 1.3vw, 1.3rem);
+  line-height: 1.15;
+  color: var(--c-ash);
+}
+
+.ch-card__role {
+  max-width: 34ch;
+  margin-top: 0.7rem;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--c-stone);
+}
+
+.ch-empty {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+  padding: 16svh 0;
+  color: var(--c-ash);
+}
+
+/* ── A character in full ───────────────────────────────────────────────── */
+
+html.ch-detail-open {
+  overflow: hidden;
+}
+
+.ch-detail {
+  position: fixed;
+  inset: 0;
+  z-index: 850;
+  /* Shown by GSAP (autoAlpha). */
+  visibility: hidden;
+  opacity: 0;
+}
+
+.ch-detail__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 5, 5, 0.74);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.ch-detail__sheet {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(74rem, 92vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--c-ink-1);
+  border-left: 1px solid var(--line-dark);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: -3rem 0 6rem rgba(0, 0, 0, 0.5);
+}
+
+.ch-detail__bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: var(--nav-h);
+  padding: 0.75rem clamp(1.25rem, 3vw, 2.75rem);
+  background: var(--c-ink-1);
+  border-bottom: 1px solid var(--line-dark);
+}
+
+.ch-detail__position {
+  color: var(--c-stone);
+}
+
+.ch-detail__controls {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2vw, 1.75rem);
+}
+
+.ch-detail__step {
+  display: inline-flex;
+  gap: 0.6em;
+  padding-block: 0.6rem;
+  color: var(--c-ash);
+  transition: color 0.4s var(--ease-out);
+}
+
+.ch-detail__step:hover,
+.ch-detail__step:focus-visible {
+  color: var(--c-bone);
+}
+
+.ch-detail__step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.ch-detail__close {
+  min-height: 2.75rem;
+  padding: 0 1.15rem;
+  border: 1px solid rgba(232, 231, 227, 0.28);
+  border-radius: 999px;
+  transition: background-color 0.4s var(--ease-out), color 0.4s var(--ease-out), border-color 0.4s var(--ease-out);
+}
+
+.ch-detail__close:hover,
+.ch-detail__close:focus-visible {
+  background: var(--c-bone);
+  border-color: var(--c-bone);
+  color: var(--c-black);
+}
+
+.ch-detail__body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: clamp(1.75rem, 3.5vw, 4rem);
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.ch-detail__portrait {
+  position: sticky;
+  top: calc(var(--nav-h) + clamp(1.5rem, 3vw, 2.75rem));
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--c-ink-2);
+  container-type: inline-size;
+}
+
+.ch-detail__text {
+  padding-block: 1rem 3rem;
+}
+
+.ch-detail__kicker {
+  display: flex;
+  gap: 0.8em;
+  align-items: baseline;
+  color: var(--c-ash);
+}
+
+.ch-detail__kicker .t-mono {
+  color: var(--c-gold);
+}
+
+.ch-detail__name {
+  margin-top: 1.4rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 5vw, 5.4rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+
+.ch-detail__epithet {
+  margin-top: 0.8rem;
+  color: #cfccc5;
+}
+
+.ch-detail__role {
+  margin-top: 2.2rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--line-dark);
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
+  line-height: 1.5;
+  color: var(--c-bone);
+}
+
+.ch-detail__summary {
+  max-width: 54ch;
+  margin-top: 1.1rem;
+  font-size: var(--fs-body);
+  line-height: 1.68;
+  color: #c4c1ba;
+}
+
+.ch-detail__facts {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 2.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--line-dark);
+}
+
+.ch-detail__facts > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+}
+
+.ch-detail__facts dt {
+  color: var(--c-stone);
+}
+
+.ch-detail__facts dd {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--c-bone);
+}
+
+/* ── The way on ────────────────────────────────────────────────────────── */
+
+.ch-end {
+  padding: 20svh var(--margin) 8svh;
+  border-top: 1px solid var(--line-dark);
+}
+
+.ch-end__kicker {
+  margin: 0 0 2rem;
+  color: var(--c-ash);
+}
+
+.ch-end__title {
+  font-size: clamp(3rem, 8vw, 9rem);
+  line-height: 0.94;
+  max-width: 14ch;
+}
+
+.ch-end__line {
+  padding-top: 0.06em;
+}
+
+.ch-end__sub {
+  max-width: 30ch;
+  margin-top: 3rem;
+  color: #cfccc5;
+}
+
+.ch-end__doors {
+  margin-top: 12svh;
+  border-top: 1px solid var(--line-dark);
+}
+
+.ch-end__door {
+  display: grid;
+  grid-template-columns: 4rem 1fr auto;
+  align-items: baseline;
+  gap: var(--gutter);
+  padding: 1.6rem 0;
+  border-bottom: 1px solid var(--line-dark);
+  color: var(--c-bone);
+}
+
+.ch-end__door-num {
+  color: var(--c-stone);
+}
+
+.ch-end__door-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.6vw, 3.6rem);
+  line-height: 1;
+  transition: color 0.4s var(--ease-out), translate 0.6s var(--ease-out);
+}
+
+.ch-end__arrow {
+  font-size: 1.4rem;
+  color: var(--c-stone);
+  transition: translate 0.6s var(--ease-out), color 0.4s var(--ease-out);
+}
+
+.ch-end__door:hover .ch-end__door-name,
+.ch-end__door:focus-visible .ch-end__door-name {
+  color: var(--c-gold);
+  translate: 0.4rem 0;
+}
+
+.ch-end__door:hover .ch-end__arrow,
+.ch-end__door:focus-visible .ch-end__arrow {
+  color: var(--c-bone);
+  translate: 0.5rem 0;
+}
+
+.ch-end__legal {
+  max-width: 70ch;
+  margin-top: 14svh;
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--c-stone);
+}
+
+/* ── Script modes: the script faces reach further above and below ─────── */
+
+html:is(.script-elvish, .script-dwarvish) :is(.ch-card__name, .ch-detail__name, .ch-era__name, .ch-cast__name) {
+  line-height: 1.25;
+}
+
+/* ── Medium screens: the age above its portraits ───────────────────────── */
+
+@media (min-width: 900px) and (max-width: 1199px) {
+  .ch-era__head {
+    grid-column: 1 / -1;
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    column-gap: 2.5rem;
+    margin-bottom: 5rem;
+  }
+
+  .ch-era__span {
+    flex-basis: 100%;
+  }
+
+  .ch-grid {
+    grid-column: 1 / -1;
+  }
+
+  .ch-cast__label {
+    grid-column: 1 / -1;
+    margin-bottom: 1rem;
+  }
+
+  .ch-cast__list {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── Phones ────────────────────────────────────────────────────────────── */
+
+@media (max-width: 899px) {
+  .ch-hero {
+    padding-top: calc(var(--nav-h) + 8svh);
+    row-gap: 7svh;
+  }
+
+  .ch-hero__inner,
+  .ch-cast__label,
+  .ch-cast__list {
+    grid-column: 1 / -1;
+  }
+
+  .ch-hero__glow {
+    top: -30vw;
+    right: -40vw;
+    width: 130vw;
+    height: 130vw;
+  }
+
+  .ch-cast__label {
+    margin-bottom: 0.9rem;
+    padding-top: 0;
+  }
+
+  /* On phones the bar scrolls away with the page, and each row slides sideways. */
+  .ch-filters {
+    position: relative;
+    top: auto;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.4rem;
+    padding-block: 1rem 0.8rem;
+  }
+
+  .ch-filters__row {
+    display: grid;
+    gap: 0;
+  }
+
+  .ch-filters__label {
+    width: auto;
+  }
+
+  .ch-filters__chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--margin));
+    padding-inline: var(--margin);
+    column-gap: 1.3rem;
+  }
+
+  .ch-filters__chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ch-chip {
+    min-height: 2.75rem;
+    align-items: center;
+  }
+
+  .ch-chip[aria-pressed='true']::after {
+    bottom: 0.45rem;
+  }
+
+  .ch-filters__count {
+    padding-bottom: 0;
+  }
+
+  .ch-era {
+    --ch-offset: 2.75rem;
+    padding: 10svh 0 7svh;
+  }
+
+  .ch-era__head {
+    grid-column: 1 / -1;
+    position: static;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    column-gap: 1.2rem;
+    margin-bottom: 3rem;
+  }
+
+  .ch-era__mark {
+    font-size: 5rem;
+  }
+
+  .ch-era__name {
+    margin-top: 0;
+    font-size: clamp(1.8rem, 8vw, 2.4rem);
+  }
+
+  .ch-era__span {
+    grid-column: 1 / -1;
+  }
+
+  .ch-grid {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 0.9rem;
+    row-gap: 2.75rem;
+  }
+
+  .ch-card:nth-child(3n + 2) {
+    translate: none;
+  }
+
+  .ch-card:nth-child(2n) {
+    translate: 0 var(--ch-offset);
+  }
+
+  .ch-card__meta {
+    margin-top: 0.8rem;
+    padding-top: 0.55rem;
+  }
+
+  .ch-card__people {
+    display: none;
+  }
+
+  .ch-card__name {
+    margin-top: 0.5rem;
+    font-size: clamp(1.3rem, 5.6vw, 1.6rem);
+  }
+
+  .ch-card__epithet {
+    font-size: 1rem;
+  }
+
+  .ch-card__role {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .ch-portrait__soon {
+    left: 0.6rem;
+    bottom: 0.55rem;
+    font-size: 0.5rem;
+  }
+
+  .ch-detail__sheet {
+    width: 100%;
+    border-left: 0;
+  }
+
+  .ch-detail__step-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .ch-detail__step {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
+    align-items: center;
+    font-size: 0.9rem;
+  }
+
+  .ch-detail__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .ch-detail__portrait {
+    position: relative;
+    top: auto;
+  }
+
+  .ch-detail__text {
+    padding-top: 0.5rem;
+  }
+
+  .ch-detail__facts > div {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+
+  .ch-end__door {
+    grid-template-columns: 2.6rem 1fr auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-portrait__img,
+  .ch-portrait__initial,
+  .ch-cast__name,
+  .ch-chip,
+  .ch-end__door-name,
+  .ch-end__arrow {
+    transition: none;
+  }
+
+  .ch-card:hover .ch-portrait__img,
+  .ch-card:hover .ch-portrait__initial {
+    scale: 1;
+  }
+}

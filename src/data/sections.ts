@@ -15,25 +15,79 @@ export const SECTIONS = [
 /** Regions of Middle-earth: a page of its own (regions/index.html). */
 export const REGIONS_LINK = { href: '/regions/' } as const;
 
-/** "Comece aqui": the whole story in twelve chapters, the site's way in (comece/index.html). Label: `nav.start`. */
-export const START_LINK = { href: '/comece/', index: '00' } as const;
+/** "Comece aqui": the whole story in twelve chapters, the site's way in (comece/index.html). */
+export const START_LINK = { href: '/comece/' } as const;
 
 /** The Journey: a page of its own (journey/index.html). The home page keeps its own Journey chapter. */
 export const JOURNEY_LINK = { href: '/journey/' } as const;
 
-/**
- * Primary navigation, in the order the brief asks for. Entries with a `page`
- * lead to a page of their own; the rest are sections of the home page.
- */
-export const NAV_LINKS = [
-  { href: '#ring', section: 'ring' },
-  { href: JOURNEY_LINK.href, section: 'journey', page: 'journey' },
-  { href: REGIONS_LINK.href, section: 'regions', page: 'regions' },
-  { href: '#mordor', section: 'mordor' },
-] as const;
+/** The interactive atlas: a page of its own (map/index.html). */
+export const MAP_LINK = { href: '/map/' } as const;
 
-/** The interactive atlas: a page of its own (map/index.html). Label: `nav.map`. */
-export const MAP_LINK = { href: '/map/', index: '06' } as const;
+/** Who is who: a page of its own (personagens/index.html). */
+export const CHARACTERS_LINK = { href: '/personagens/' } as const;
+
+/** The pages a navigation entry can stand for (marked as current there). */
+export type NavPage = 'home' | 'map' | 'regions' | 'journey' | 'start' | 'characters';
+
+export type NavGroupId = 'history' | 'world' | 'compendium';
+
+export type NavItemId =
+  | 'start'
+  | 'journey'
+  | 'chronicle'
+  | 'timeline'
+  | 'atlas'
+  | 'regions'
+  | 'peoples'
+  | 'characters'
+  | 'powers'
+  | 'shadow'
+  | 'artifacts'
+  | 'languages';
+
+/** An entry of a navigation group. Without `href` it is a page still to come, shown dimmed. */
+export type NavItem = { id: NavItemId; href?: string; page?: NavPage };
+
+export type NavGroup = { id: NavGroupId; index: string; items: NavItem[] };
+
+/**
+ * The primary navigation: three groups, the site's three questions — the
+ * story (when), the world (where), the compendium (who and what). Labels:
+ * `nav.groups.<id>`; each entry `nav.items.<id>.label` and `.desc`.
+ */
+export const NAV_GROUPS: NavGroup[] = [
+  {
+    id: 'history',
+    index: '01',
+    items: [
+      { id: 'start', href: START_LINK.href, page: 'start' },
+      { id: 'journey', href: JOURNEY_LINK.href, page: 'journey' },
+      { id: 'chronicle' },
+      { id: 'timeline' },
+    ],
+  },
+  {
+    id: 'world',
+    index: '02',
+    items: [
+      { id: 'atlas', href: MAP_LINK.href, page: 'map' },
+      { id: 'regions', href: REGIONS_LINK.href, page: 'regions' },
+      { id: 'peoples' },
+    ],
+  },
+  {
+    id: 'compendium',
+    index: '03',
+    items: [
+      { id: 'characters', href: CHARACTERS_LINK.href, page: 'characters' },
+      { id: 'powers' },
+      { id: 'shadow' },
+      { id: 'artifacts' },
+      { id: 'languages' },
+    ],
+  },
+];
 
 /** Labels, values and notes: `specs.items.<id>`. */
 export const SPECS = [

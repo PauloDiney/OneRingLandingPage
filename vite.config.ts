@@ -1,6 +1,7 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
+import { isAbsolute, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
 /*
@@ -11,8 +12,52 @@ import react from '@vitejs/plugin-react';
  */
 const ringImage = fileURLToPath(new URL('./public/images/one-ring.png', import.meta.url));
 
+/*
+ * Character portraits (/personagens/) arrive one by one. The page imports
+ * `virtual:character-images`: the portraits that exist in
+ * public/images/Characters (<id>.webp, plus <id>-960.webp for phones when
+ * present). Everyone else gets a placeholder, and the page never requests a
+ * file that is not there. In dev, adding or removing a file reloads the page.
+ */
+function characterImages(): Plugin {
+  const moduleId = 'virtual:character-images';
+  const resolvedId = `\0${moduleId}`;
+  const dir = fileURLToPath(new URL('./public/images/Characters', import.meta.url));
+  const inDir = (file: string) => {
+    const rel = relative(dir, file);
+    return !!rel && !rel.startsWith('..') && !isAbsolute(rel);
+  };
+
+  return {
+    name: 'character-images',
+    resolveId: (id) => (id === moduleId ? resolvedId : undefined),
+    load(id) {
+      if (id !== resolvedId) return;
+      const files = existsSync(dir) ? readdirSync(dir) : [];
+      const images: Record<string, { src: string; small: string }> = {};
+      for (const file of files) {
+        const name = /^([a-z0-9-]+)\.webp$/.exec(file)?.[1];
+        if (!name || name.endsWith('-960')) continue;
+        const small = files.includes(`${name}-960.webp`) ? `${name}-960.webp` : file;
+        images[name] = { src: `/images/Characters/${file}`, small: `/images/Characters/${small}` };
+      }
+      return `export default ${JSON.stringify(images)};`;
+    },
+    configureServer(server) {
+      const onChange = (file: string) => {
+        if (!inDir(file)) return;
+        const mod = server.moduleGraph.getModuleById(resolvedId);
+        if (mod) server.moduleGraph.invalidateModule(mod);
+        server.ws.send({ type: 'full-reload' });
+      };
+      server.watcher.on('add', onChange);
+      server.watcher.on('unlink', onChange);
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), characterImages()],
   define: {
     __RING_IMAGE__: JSON.stringify(existsSync(ringImage) ? '/images/one-ring.png' : null),
   },
@@ -29,6 +74,7 @@ export default defineConfig({
         regions: fileURLToPath(new URL('./regions/index.html', import.meta.url)),
         journey: fileURLToPath(new URL('./journey/index.html', import.meta.url)),
         start: fileURLToPath(new URL('./comece/index.html', import.meta.url)),
+        characters: fileURLToPath(new URL('./personagens/index.html', import.meta.url)),
       },
       output: {
         // Stable vendor chunks: the 3D stack (atlas only) and the site's

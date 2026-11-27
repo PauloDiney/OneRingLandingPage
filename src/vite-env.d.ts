@@ -2,3 +2,9 @@
 
 /** Path of the optional ring artwork, or null when it is absent. Set in vite.config.ts. */
 declare const __RING_IMAGE__: string | null;
+
+/** The character portraits present in public/images/Characters, by id. Built by vite.config.ts. */
+declare module 'virtual:character-images' {
+  const images: Record<string, { src: string; small: string }>;
+  export default images;
+}

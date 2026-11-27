@@ -16,6 +16,7 @@ import { format, lookup } from './lookup';
 import { en } from './locales/en';
 import { ptBR } from './locales/pt-BR';
 import type { LanguageId, LanguageMeta, Messages, Prose, Script, Translate } from './types';
+import type { NavPage } from '../data/sections';
 
 const MESSAGES: Record<Prose, Messages> = { en, 'pt-BR': ptBR };
 
@@ -103,7 +104,7 @@ const initialLanguage = (): LanguageId => {
 type ProviderProps = {
   children: ReactNode;
   /** Which page's <title> and description to keep in the current language. */
-  page?: 'home' | 'map' | 'regions' | 'journey' | 'start';
+  page?: NavPage;
 };
 
 export function LanguageProvider({ children, page = 'home' }: ProviderProps) {
@@ -252,7 +253,9 @@ export function LanguageProvider({ children, page = 'home' }: ProviderProps) {
             ? messages.journeyPage.meta
             : page === 'start'
               ? messages.startPage.meta
-              : messages.meta;
+              : page === 'characters'
+                ? messages.charactersPage.meta
+                : messages.meta;
     document.title = pageMeta.title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', pageMeta.description);
 

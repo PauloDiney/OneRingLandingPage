@@ -5,36 +5,30 @@ import { scrollToHash } from '../../lib/scroll';
 import { useMagnetic } from '../../hooks/useMagnetic';
 import { useSurfaceTone } from '../../hooks/useSurfaceTone';
 import { useLanguage } from '../../hooks/useLanguage';
-import { JOURNEY_LINK, MAP_LINK, NAV_LINKS, REGIONS_LINK, SECTIONS, START_LINK } from '../../data/sections';
+import { NAV_GROUPS, type NavGroupId, type NavPage } from '../../data/sections';
 import { T } from '../../i18n';
 import { LanguageSelect } from '../LanguageSelect/LanguageSelect';
+import { NavGroup } from './NavGroup';
 import './Navbar.css';
-
-type Page = 'home' | 'map' | 'regions' | 'journey' | 'start';
-
-/** Home sections that have a page of their own: the menu leads there instead. */
-const SECTION_PAGES: Partial<Record<(typeof SECTIONS)[number]['id'], { href: string; page: Page }>> = {
-  regions: { href: REGIONS_LINK.href, page: 'regions' },
-  journey: { href: JOURNEY_LINK.href, page: 'journey' },
-};
 
 type Props = {
   /**
-   * Which page the bar sits on. Away from home, section links lead back to
-   * the home page (`/#journey`) instead of scrolling, and the entry for the
-   * page itself (MAP, REGIONS, JOURNEY) is marked as current.
+   * Which page the bar sits on: its entry is marked as current, in the
+   * group panels and in the menu. On home, the logo scrolls to the top.
    */
-  page?: Page;
+  page?: NavPage;
 };
 
 export function Navbar({ page = 'home' }: Props) {
   const onHome = page === 'home';
-  const sectionHref = (hash: string) => (onHome ? hash : `/${hash}`);
   const headerRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuTl = useRef<gsap.core.Timeline | null>(null);
   const [open, setOpen] = useState(false);
+  // The group whose panel is showing in the bar (one at a time).
+  const [group, setGroup] = useState<NavGroupId | null>(null);
+  const closeGroup = useCallback(() => setGroup(null), []);
   const { t } = useLanguage();
 
   useMagnetic(buttonRef);
@@ -82,7 +76,7 @@ export function Navbar({ page = 'home' }: Props) {
         .set(menu, { autoAlpha: 1 })
         .fromTo(menu, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: reduced ? 0.01 : 0.9, ease: 'expo.inOut' })
         .from('.menu__text', { yPercent: 110, duration: reduced ? 0.01 : 1.1, stagger: 0.06 }, reduced ? 0 : 0.45)
-        .from('.menu__num, .menu__foot > *', { opacity: 0, y: reduced ? 0 : 12, duration: 0.8, stagger: 0.04 }, reduced ? 0 : 0.6);
+        .from('.menu__num, .menu__group-name, .menu__home, .menu__foot > *', { opacity: 0, y: reduced ? 0 : 12, duration: 0.8, stagger: 0.04 }, reduced ? 0 : 0.6);
     }, menu);
 
     return () => ctx.revert();
@@ -94,6 +88,7 @@ export function Navbar({ page = 'home' }: Props) {
 
     const root = document.documentElement;
     if (open) {
+      setGroup(null);
       root.classList.add('menu-open');
       tl.timeScale(1).play();
       menuRef.current?.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
@@ -159,53 +154,16 @@ export function Navbar({ page = 'home' }: Props) {
 
         <nav className="nav__links" aria-label={t('nav.primary')}>
           <ul>
-            <li data-nav-item>
-              <a
-                className="nav__link t-label"
-                href={START_LINK.href}
-                aria-current={page === 'start' ? 'page' : undefined}
-                data-cursor={t('cursor.explore')}
-              >
-                <span className="nav__roll" data-text={t('nav.start')}>
-                  <span>
-                    <T k="nav.start" />
-                  </span>
-                </span>
-              </a>
-            </li>
-            {NAV_LINKS.map((link) => (
-              <li key={link.href} data-nav-item>
-                <a
-                  className="nav__link t-label"
-                  href={'page' in link ? link.href : sectionHref(link.href)}
-                  aria-current={'page' in link && link.page === page ? 'page' : undefined}
-                  onClick={onNavigate}
-                  data-cursor={t('cursor.explore')}
-                >
-                  {/* The twin that rolls up on hover reads in plain letters in
-                      a script mode (Navbar.css): hovering decodes the label. */}
-                  <span className="nav__roll" data-text={t(`sections.${link.section}`)}>
-                    <span>
-                      <T k={`sections.${link.section}`} />
-                    </span>
-                  </span>
-                </a>
-              </li>
+            {NAV_GROUPS.map((g) => (
+              <NavGroup
+                key={g.id}
+                group={g}
+                page={page}
+                open={group === g.id}
+                onOpen={() => setGroup(g.id)}
+                onClose={closeGroup}
+              />
             ))}
-            <li data-nav-item>
-              <a
-                className="nav__link t-label"
-                href={MAP_LINK.href}
-                aria-current={page === 'map' ? 'page' : undefined}
-                data-cursor={t('cursor.explore')}
-              >
-                <span className="nav__roll" data-text={t('nav.map')}>
-                  <span>
-                    <T k="nav.map" />
-                  </span>
-                </span>
-              </a>
-            </li>
           </ul>
         </nav>
 
@@ -240,64 +198,68 @@ export function Navbar({ page = 'home' }: Props) {
         data-tone="dark"
       >
         <nav className="menu__nav" aria-label={t('nav.sectionsLabel')}>
-          <ol className="menu__list">
-            <li>
-              <a
-                className="menu__link"
-                href={START_LINK.href}
-                aria-current={page === 'start' ? 'page' : undefined}
-                data-cursor={t('cursor.explore')}
-              >
-                <span className="menu__num t-mono">{START_LINK.index}</span>
-                <span className="mask">
-                  <span className="menu__text">
-                    <span className="menu__label">
-                      <T k="nav.start" />
-                    </span>
+          <a
+            className="menu__home t-label"
+            href={onHome ? '#top' : '/'}
+            onClick={onNavigate}
+            aria-current={onHome ? 'page' : undefined}
+            data-cursor={t('cursor.top')}
+          >
+            <span className="nav__mark" aria-hidden="true" />
+            <T k="nav.home" />
+          </a>
+
+          <div className="menu__groups">
+            {NAV_GROUPS.map((g) => (
+              <section key={g.id} className="menu__group" aria-labelledby={`menu-group-${g.id}`}>
+                <h2 id={`menu-group-${g.id}`} className="menu__group-title">
+                  <span className="menu__num t-mono">{g.index}</span>
+                  <span className="menu__group-name t-label">
+                    <T k={`nav.groups.${g.id}`} />
                   </span>
-                </span>
-              </a>
-            </li>
-            {SECTIONS.map((section) => (
-              <li key={section.id}>
-                <a
-                  className="menu__link"
-                  href={SECTION_PAGES[section.id]?.href ?? sectionHref(`#${section.id}`)}
-                  aria-current={SECTION_PAGES[section.id]?.page === page ? 'page' : undefined}
-                  onClick={onNavigate}
-                  data-cursor={t('cursor.explore')}
-                >
-                  <span className="menu__num t-mono">{section.index}</span>
-                  <span className="mask">
-                    {/* GSAP moves the outer span; CSS hover moves the inner one.
-                        A CSS transform transition on a GSAP target corrupts its tween. */}
-                    <span className="menu__text">
-                      <span className="menu__label">
-                        <T k={`sections.${section.id}`} />
-                      </span>
-                    </span>
-                  </span>
-                </a>
-              </li>
+                </h2>
+                <ul className="menu__list">
+                  {g.items.map((item) =>
+                    item.href ? (
+                      <li key={item.id}>
+                        <a
+                          className="menu__link"
+                          href={item.href}
+                          aria-current={item.page === page ? 'page' : undefined}
+                          data-cursor={t('cursor.explore')}
+                        >
+                          <span className="mask">
+                            {/* GSAP moves the outer span; CSS hover moves the inner one.
+                                A CSS transform transition on a GSAP target corrupts its tween. */}
+                            <span className="menu__text">
+                              <span className="menu__label">
+                                <T k={`nav.items.${item.id}.label`} />
+                              </span>
+                            </span>
+                          </span>
+                        </a>
+                      </li>
+                    ) : (
+                      <li key={item.id}>
+                        <span className="menu__link is-soon">
+                          <span className="mask">
+                            <span className="menu__text">
+                              <span className="menu__label">
+                                <T k={`nav.items.${item.id}.label`} />
+                              </span>
+                              <span className="menu__soon t-mono">
+                                <T k="nav.soon" />
+                              </span>
+                            </span>
+                          </span>
+                        </span>
+                      </li>
+                    ),
+                  )}
+                </ul>
+              </section>
             ))}
-            <li>
-              <a
-                className="menu__link"
-                href={MAP_LINK.href}
-                aria-current={page === 'map' ? 'page' : undefined}
-                data-cursor={t('cursor.explore')}
-              >
-                <span className="menu__num t-mono">{MAP_LINK.index}</span>
-                <span className="mask">
-                  <span className="menu__text">
-                    <span className="menu__label">
-                      <T k="nav.map" />
-                    </span>
-                  </span>
-                </span>
-              </a>
-            </li>
-          </ol>
+          </div>
         </nav>
 
         <div className="menu__foot">
