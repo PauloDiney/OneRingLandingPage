@@ -34,6 +34,7 @@ export const en = {
     siteMenu: 'Site menu',
     sectionsLabel: 'Sections',
     map: 'Map',
+    start: 'Start here',
   },
 
   menu: {
@@ -553,6 +554,64 @@ export const en = {
       line: 'But Middle-earth continues.',
       map: 'Explore the map',
       regions: 'Explore the regions',
+    },
+  },
+  lore: {
+    eras: {
+      elder: 'The Elder Days',
+      first: 'The First Age',
+      second: 'The Second Age',
+      third: 'The Third Age',
+      fourth: 'The Fourth Age',
+    },
+    spans: {
+      elder: 'Before the Sun and the Moon',
+      first: 'About 590 years of the Sun',
+      second: '3,441 years',
+      third: '3,021 years',
+      fourth: 'The age of Men',
+    },
+  },
+
+  legal: {
+    disclaimer:
+      'A non-commercial fan project inspired by the work of J.R.R. Tolkien. Not affiliated with the Tolkien Estate, Middle-earth Enterprises, HarperCollins or any film or television studio.',
+  },
+
+  startPage: {
+    meta: {
+      title: 'Start here — Middle-earth',
+      description: 'The whole of Tolkien’s story in twelve chapters, for those who have never read him: from the Music that made the world to the last Elves sailing West.',
+    },
+    skip: 'Skip to the first chapter',
+    kicker: 'Start here',
+    titleA: 'The whole',
+    titleB: 'story',
+    lead: 'Twelve chapters, from the Music that made the world to the last Elves sailing West. For anyone who has never read Tolkien.',
+    count: '12 chapters',
+    time: 'About 25 minutes',
+    cue: 'Scroll to begin',
+    index: 'The ages and their chapters',
+    labels: {
+      chapter: 'Chapter',
+      who: 'Who',
+      where: 'Where',
+      next: 'Go further',
+      progress: 'Chapter {current} of {total}: {title}',
+    },
+    links: {
+      journey: 'The Journey of the Ring',
+      regions: 'The Regions',
+      map: 'The Atlas',
+    },
+    threads: {
+      kicker: 'One story',
+      title: 'Four threads run through every age',
+    },
+    end: {
+      kicker: 'The end of the beginning',
+      line: 'Now you know the story.',
+      sub: 'The rest of the site tells each part of it in full.',
     },
   },
 };

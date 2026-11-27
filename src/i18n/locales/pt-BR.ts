@@ -37,6 +37,7 @@ export const ptBR: Messages = {
     siteMenu: 'Menu do site',
     sectionsLabel: 'Seções',
     map: 'Mapa',
+    start: 'Comece aqui',
   },
 
   menu: {
@@ -559,6 +560,64 @@ export const ptBR: Messages = {
       line: 'Mas a Terra-média continua.',
       map: 'Explorar o mapa',
       regions: 'Explorar as regiões',
+    },
+  },
+  lore: {
+    eras: {
+      elder: 'Os Dias Antigos',
+      first: 'A Primeira Era',
+      second: 'A Segunda Era',
+      third: 'A Terceira Era',
+      fourth: 'A Quarta Era',
+    },
+    spans: {
+      elder: 'Antes do Sol e da Lua',
+      first: 'Cerca de 590 anos do Sol',
+      second: '3.441 anos',
+      third: '3.021 anos',
+      fourth: 'O tempo dos Homens',
+    },
+  },
+
+  legal: {
+    disclaimer:
+      'Projeto de fã, sem fins comerciais, inspirado na obra de J.R.R. Tolkien. Sem afiliação com o Tolkien Estate, a Middle-earth Enterprises, a HarperCollins ou qualquer estúdio de cinema ou televisão.',
+  },
+
+  startPage: {
+    meta: {
+      title: 'Comece aqui — Terra-média',
+      description: 'A história inteira de Tolkien em doze capítulos, para quem nunca leu: da Música que criou o mundo à partida dos últimos Elfos.',
+    },
+    skip: 'Pular para o primeiro capítulo',
+    kicker: 'Comece aqui',
+    titleA: 'A história',
+    titleB: 'inteira',
+    lead: 'Doze capítulos, da Música que criou o mundo à partida dos últimos Elfos. Para quem nunca leu Tolkien.',
+    count: '12 capítulos',
+    time: 'Cerca de 25 minutos',
+    cue: 'Role para começar',
+    index: 'As Eras e seus capítulos',
+    labels: {
+      chapter: 'Capítulo',
+      who: 'Quem',
+      where: 'Onde',
+      next: 'Para ir além',
+      progress: 'Capítulo {current} de {total}: {title}',
+    },
+    links: {
+      journey: 'A Jornada do Anel',
+      regions: 'As Regiões',
+      map: 'O Atlas',
+    },
+    threads: {
+      kicker: 'Uma história só',
+      title: 'Quatro fios atravessam todas as Eras',
+    },
+    end: {
+      kicker: 'O fim do começo',
+      line: 'Agora você conhece a história.',
+      sub: 'O resto do site conta cada parte em detalhe.',
     },
   },
 };

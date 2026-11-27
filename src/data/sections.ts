@@ -15,6 +15,9 @@ export const SECTIONS = [
 /** Regions of Middle-earth: a page of its own (regions/index.html). */
 export const REGIONS_LINK = { href: '/regions/' } as const;
 
+/** "Comece aqui": the whole story in twelve chapters, the site's way in (comece/index.html). Label: `nav.start`. */
+export const START_LINK = { href: '/comece/', index: '00' } as const;
+
 /** The Journey: a page of its own (journey/index.html). The home page keeps its own Journey chapter. */
 export const JOURNEY_LINK = { href: '/journey/' } as const;
 

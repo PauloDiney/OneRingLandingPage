@@ -103,7 +103,7 @@ const initialLanguage = (): LanguageId => {
 type ProviderProps = {
   children: ReactNode;
   /** Which page's <title> and description to keep in the current language. */
-  page?: 'home' | 'map' | 'regions' | 'journey';
+  page?: 'home' | 'map' | 'regions' | 'journey' | 'start';
 };
 
 export function LanguageProvider({ children, page = 'home' }: ProviderProps) {
@@ -250,7 +250,9 @@ export function LanguageProvider({ children, page = 'home' }: ProviderProps) {
           ? messages.regionsPage.meta
           : page === 'journey'
             ? messages.journeyPage.meta
-            : messages.meta;
+            : page === 'start'
+              ? messages.startPage.meta
+              : messages.meta;
     document.title = pageMeta.title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', pageMeta.description);
 

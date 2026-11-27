@@ -5,12 +5,12 @@ import { scrollToHash } from '../../lib/scroll';
 import { useMagnetic } from '../../hooks/useMagnetic';
 import { useSurfaceTone } from '../../hooks/useSurfaceTone';
 import { useLanguage } from '../../hooks/useLanguage';
-import { JOURNEY_LINK, MAP_LINK, NAV_LINKS, REGIONS_LINK, SECTIONS } from '../../data/sections';
+import { JOURNEY_LINK, MAP_LINK, NAV_LINKS, REGIONS_LINK, SECTIONS, START_LINK } from '../../data/sections';
 import { T } from '../../i18n';
 import { LanguageSelect } from '../LanguageSelect/LanguageSelect';
 import './Navbar.css';
 
-type Page = 'home' | 'map' | 'regions' | 'journey';
+type Page = 'home' | 'map' | 'regions' | 'journey' | 'start';
 
 /** Home sections that have a page of their own: the menu leads there instead. */
 const SECTION_PAGES: Partial<Record<(typeof SECTIONS)[number]['id'], { href: string; page: Page }>> = {
@@ -159,6 +159,20 @@ export function Navbar({ page = 'home' }: Props) {
 
         <nav className="nav__links" aria-label={t('nav.primary')}>
           <ul>
+            <li data-nav-item>
+              <a
+                className="nav__link t-label"
+                href={START_LINK.href}
+                aria-current={page === 'start' ? 'page' : undefined}
+                data-cursor={t('cursor.explore')}
+              >
+                <span className="nav__roll" data-text={t('nav.start')}>
+                  <span>
+                    <T k="nav.start" />
+                  </span>
+                </span>
+              </a>
+            </li>
             {NAV_LINKS.map((link) => (
               <li key={link.href} data-nav-item>
                 <a
@@ -227,6 +241,23 @@ export function Navbar({ page = 'home' }: Props) {
       >
         <nav className="menu__nav" aria-label={t('nav.sectionsLabel')}>
           <ol className="menu__list">
+            <li>
+              <a
+                className="menu__link"
+                href={START_LINK.href}
+                aria-current={page === 'start' ? 'page' : undefined}
+                data-cursor={t('cursor.explore')}
+              >
+                <span className="menu__num t-mono">{START_LINK.index}</span>
+                <span className="mask">
+                  <span className="menu__text">
+                    <span className="menu__label">
+                      <T k="nav.start" />
+                    </span>
+                  </span>
+                </span>
+              </a>
+            </li>
             {SECTIONS.map((section) => (
               <li key={section.id}>
                 <a
