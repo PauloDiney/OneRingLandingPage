@@ -539,6 +539,103 @@
   background: radial-gradient(ellipse 60% 70% at 20% 50%, rgba(255, 200, 120, 0.7), transparent 75%);
 }
 
+/* Fireflies in Lúthien's glade, embers over Gondolin: points that drift up. */
+.st-scene__motes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.st-scene__motes i {
+  position: absolute;
+  left: var(--x);
+  bottom: -2%;
+  width: calc(4px * var(--s));
+  height: calc(4px * var(--s));
+  border-radius: 50%;
+  opacity: 0;
+  animation: st-rise var(--t) linear var(--d) infinite;
+}
+
+.st-scene__motes--enchant i {
+  background: #f3f0c8;
+  box-shadow: 0 0 10px 3px rgba(240, 236, 180, 0.55);
+  animation-name: st-drift;
+}
+
+.st-scene__motes--embers i {
+  background: #ffb05a;
+  box-shadow: 0 0 8px 2px rgba(255, 120, 40, 0.7);
+}
+
+@keyframes st-rise {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(3vw, -95svh);
+    opacity: 0;
+  }
+}
+
+@keyframes st-drift {
+  0% {
+    transform: translate(0, -10svh);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(2.5vw, -32svh);
+    opacity: 0.3;
+  }
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-2vw, -55svh);
+    opacity: 0;
+  }
+}
+
+/* The Ring in the forge: its glow beats like a heart. */
+.st-scene__pulse {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(circle at 66% 52%, rgba(255, 170, 60, 0.55), transparent 18%);
+  animation: st-heartbeat 2.6s ease-in-out infinite;
+}
+
+@keyframes st-heartbeat {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  12% {
+    opacity: 1;
+  }
+  24% {
+    opacity: 0.5;
+  }
+  36% {
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.35;
+  }
+}
+
 /* ── One story ─────────────────────────────────────────────────────────── */
 
 .st-threads {
@@ -925,6 +1022,15 @@ html.menu-open .st-progress {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .st-scene__motes {
+    display: none;
+  }
+
+  .st-scene__pulse {
+    animation: none;
+    opacity: 0.6;
+  }
+
   .st-thread__media img {
     transition: none;
     scale: 1;

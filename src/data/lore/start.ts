@@ -49,8 +49,24 @@ const still = (name: string): StartImage => ({
  * - `lantern`: the cave is dark; the cursor is a lantern that finds the Ring.
  * - `dawn`: the morning breaks across the field as the reader scrolls (the War).
  * - `departure`: the view draws back from the ship into a golden light (the Havens).
+ * - `enchant`: fireflies drift, and at Lúthien's song the scene falls asleep (Beren and Lúthien).
+ * - `embers`: sparks rise from the burning city (the fall of Gondolin).
+ * - `ascent`: the ship climbs into the sky as the reader scrolls (Eärendil).
+ * - `heartbeat`: the Ring's glow beats like a heart (the Rings of Power).
  */
-export type SceneEffect = 'discord' | 'light' | 'darkening' | 'crossing' | 'sinking' | 'lantern' | 'dawn' | 'departure';
+export type SceneEffect =
+  | 'discord'
+  | 'light'
+  | 'darkening'
+  | 'crossing'
+  | 'sinking'
+  | 'lantern'
+  | 'dawn'
+  | 'departure'
+  | 'enchant'
+  | 'embers'
+  | 'ascent'
+  | 'heartbeat';
 
 export type StartScene = {
   image: StartImage;
@@ -78,10 +94,10 @@ export const START_CHAPTERS: StartChapter[] = [
   { id: 'trees', index: '02', era: 'elder', links: [], scene: { image: still('Trees'), effect: 'light', focus: '62% 50%' } },
   { id: 'silmarils', index: '03', era: 'elder', links: [], scene: { image: still('Silmarils'), after: still('Darkening'), effect: 'darkening', focus: '58% 55%' } },
   { id: 'exile', index: '04', era: 'first', links: [], scene: { image: still('Exile'), effect: 'crossing', focus: '40% 55%' } },
-  { id: 'beren', index: '05', era: 'first', links: [] },
-  { id: 'defeat', index: '06', era: 'first', links: [] },
-  { id: 'earendil', index: '07', era: 'first', links: [] },
-  { id: 'rings', index: '08', era: 'second', links: ['regions'] },
+  { id: 'beren', index: '05', era: 'first', links: [], scene: { image: still('Beren'), effect: 'enchant', focus: '55% 50%', focusMobile: '52% 50%' } },
+  { id: 'defeat', index: '06', era: 'first', links: [], scene: { image: still('Gondolin'), effect: 'embers', focus: '50% 45%', focusMobile: '55% 45%' } },
+  { id: 'earendil', index: '07', era: 'first', links: [], scene: { image: still('Earendil'), effect: 'ascent', focus: '65% 40%', focusMobile: '76% 40%' } },
+  { id: 'rings', index: '08', era: 'second', links: ['regions'], scene: { image: still('Rings'), effect: 'heartbeat', focus: '60% 50%', focusMobile: '64% 50%' } },
   { id: 'numenor', index: '09', era: 'second', links: ['map'], scene: { image: still('Numenor'), effect: 'sinking', focus: '62% 45%' } },
   { id: 'hobbit', index: '10', era: 'third', links: ['map'], scene: { image: still('LostRing'), effect: 'lantern', focus: '70% 60%', focusMobile: '80% 60%' } },
   { id: 'war', index: '11', era: 'third', links: ['journey', 'regions'], scene: { image: still('War'), effect: 'dawn', focus: '55% 45%', focusMobile: '70% 45%' } },
@@ -98,6 +114,8 @@ export type StartThreadId = (typeof START_THREADS)[number];
 export const START_THREAD_IMAGES: Partial<Record<StartThreadId, StartImage>> = {
   light: still('ThreadLight'),
   blood: still('ThreadBlood'),
+  blades: still('ThreadBlades'),
+  shadow: still('ThreadShadow'),
 };
 
 /** The door's picture: a lone traveller above the whole land, under the Evening Star. */

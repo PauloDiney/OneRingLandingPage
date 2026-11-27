@@ -33,6 +33,7 @@ function buildScene(chapter: HTMLElement, scene: HTMLElement, page: HTMLElement)
     crossing: [{ scale: 1, xPercent: 5 }, { scale: 1.08, xPercent: -5 }],
     sinking: [{ scale: 1, rotation: 0 }, { scale: 1.22, rotation: -4 }],
     departure: [{ scale: 1.14 }, { scale: 1 }],
+    ascent: [{ scale: 1.06, yPercent: 5 }, { scale: 1.1, yPercent: -5 }],
   };
   const [from, to] = camera[effect ?? ''] ?? [{ scale: 1 }, { scale: 1.08 }];
   gsap.fromTo(media, from, { ...to, ease: 'none', scrollTrigger: span });
@@ -77,6 +78,24 @@ function buildScene(chapter: HTMLElement, scene: HTMLElement, page: HTMLElement)
     // Morning crosses the field from left to right, and the land comes into the light.
     gsap.fromTo(scene.querySelector('.st-scene__sun'), { xPercent: -30 }, { xPercent: 25, ease: 'none', scrollTrigger: span });
     gsap.fromTo(base, { filter: 'brightness(0.62)' }, { filter: 'brightness(1.05)', ease: 'none', scrollTrigger: hold });
+  }
+
+  if (effect === 'enchant') {
+    // Lúthien sings, and the glade falls asleep: the picture blurs and dims in the hold's second half.
+    gsap.fromTo(
+      base,
+      { filter: 'blur(0px) brightness(1)' },
+      { filter: 'blur(5px) brightness(0.55)', ease: 'power1.in', scrollTrigger: { ...hold, start: () => `top+=${window.innerHeight * 0.3} top` } },
+    );
+  }
+
+  if (effect === 'embers') {
+    // The city falls: when the title is up, the ground shakes once.
+    ScrollTrigger.create({
+      trigger: chapter,
+      start: () => `top+=${window.innerHeight * 0.25} top`,
+      onEnter: () => gsap.fromTo(media, { y: 0 }, { keyframes: { y: [6, -5, 4, -2, 0] }, duration: 0.6, ease: 'none' }),
+    });
   }
 
   if (effect === 'departure') {

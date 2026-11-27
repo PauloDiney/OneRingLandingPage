@@ -26,6 +26,16 @@ export function StartEra({ era }: { era: Era }) {
   );
 }
 
+/**
+ * Fireflies (enchant) or embers (embers): a few points, each with its own
+ * place, delay, duration and size. Fixed numbers, so every render is the same.
+ */
+const MOTES: [number, number, number, number][] = [
+  [8, 0, 9, 1], [17, 2.4, 11, 0.7], [26, 5.1, 8, 1.2], [34, 1.2, 12, 0.8], [43, 3.6, 10, 1],
+  [51, 6.3, 9, 0.6], [58, 0.8, 13, 1.1], [66, 4.2, 8, 0.9], [73, 2, 11, 1.3], [81, 5.8, 10, 0.7],
+  [88, 1.6, 9, 1], [94, 3.2, 12, 0.8], [12, 7, 10, 0.9], [47, 7.8, 11, 1.2], [70, 8.4, 9, 0.6],
+];
+
 /** The picture a chapter opens on, held full-screen while the title rises over it. */
 function Scene({ chapter, titleId }: { chapter: Chapter; titleId: string }) {
   const { t } = useLanguage();
@@ -62,6 +72,14 @@ function Scene({ chapter, titleId }: { chapter: Chapter; titleId: string }) {
       {scene.effect === 'lantern' && <span className="st-scene__lantern" aria-hidden="true" />}
       {scene.effect === 'dawn' && <span className="st-scene__sun" aria-hidden="true" />}
       {scene.effect === 'departure' && <span className="st-scene__gold" aria-hidden="true" />}
+      {(scene.effect === 'enchant' || scene.effect === 'embers') && (
+        <span className={`st-scene__motes st-scene__motes--${scene.effect}`} aria-hidden="true">
+          {MOTES.map((m, i) => (
+            <i key={i} style={{ '--x': `${m[0]}%`, '--d': `${m[1]}s`, '--t': `${m[2]}s`, '--s': m[3] } as CSSProperties} />
+          ))}
+        </span>
+      )}
+      {scene.effect === 'heartbeat' && <span className="st-scene__pulse" aria-hidden="true" />}
       <span className="st-scene__shade" aria-hidden="true" />
 
       <div className="st-scene__title">
