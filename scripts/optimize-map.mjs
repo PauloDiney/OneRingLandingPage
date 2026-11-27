@@ -9,12 +9,17 @@
  *   (KHR_mesh_quantization). Each mesh's node carries the translation and
  *   scale that restore the original coordinates; three.js's GLTFLoader reads
  *   the format natively.
- * - Keeps everything else (indices, materials, nodes, names) as it is.
+ * - Compresses every vertex and index buffer with meshopt
+ *   (EXT_meshopt_compression). The decoder ships inside the site's bundle
+ *   (three-stdlib), so nothing is fetched to read it. Images are left as
+ *   they are (already JPEG).
+ * - Keeps everything else (materials, nodes, names) as it is.
  *
  * The source is expected the way Mapa3D.glb came: one buffer, no extensions,
  * meshes used by one node each, mesh nodes without transforms of their own.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { MeshoptEncoder } from 'meshoptimizer';
 
 const [source = 'models-src/Mapa3D.glb', output = 'public/Models/Mapa3D.glb'] = process.argv.slice(2);
 
@@ -186,9 +191,50 @@ for (const image of gltf.images ?? []) {
 }
 gltf.accessors = accessors;
 gltf.bufferViews = bufferViews;
-gltf.buffers = [{ byteLength: length }];
-gltf.extensionsUsed = ['KHR_mesh_quantization'];
-gltf.extensionsRequired = ['KHR_mesh_quantization'];
+gltf.extensionsUsed = ['KHR_mesh_quantization', 'EXT_meshopt_compression'];
+gltf.extensionsRequired = ['KHR_mesh_quantization', 'EXT_meshopt_compression'];
+
+/* ── Compress ─────────────────────────────────────────────────────────── */
+
+// The layout so far becomes the "fallback" buffer: never stored, only the
+// shape the decoded views fill. The file's own buffer holds the compressed
+// views and the images.
+await MeshoptEncoder.ready;
+const raw = Buffer.concat(chunks);
+const packed = [];
+let packedLength = 0;
+function pack(data) {
+  const padding = (4 - (packedLength % 4)) % 4;
+  if (padding) {
+    packed.push(Buffer.alloc(padding));
+    packedLength += padding;
+  }
+  const at = packedLength;
+  packed.push(Buffer.from(data));
+  packedLength += data.length;
+  return at;
+}
+const indexSize = new Map(accessors.filter((a) => a.type === 'SCALAR').map((a) => [a.bufferView, BYTES[a.componentType]]));
+for (const view of bufferViews) {
+  const data = new Uint8Array(raw.buffer, raw.byteOffset + view.byteOffset, view.byteLength);
+  if (view.target === 34962 || view.target === 34963) {
+    const index = view.target === 34963;
+    const stride = index ? indexSize.get(bufferViews.indexOf(view)) : view.byteStride;
+    const count = view.byteLength / stride;
+    const mode = index ? 'TRIANGLES' : 'ATTRIBUTES';
+    const encoded = MeshoptEncoder.encodeGltfBuffer(data, count, stride, mode);
+    view.extensions = {
+      EXT_meshopt_compression: { buffer: 0, byteOffset: pack(encoded), byteLength: encoded.length, byteStride: stride, count, mode },
+    };
+    view.buffer = 1;
+  } else {
+    view.byteOffset = pack(data);
+    view.buffer = 0;
+  }
+}
+chunks.length = 0;
+chunks.push(...packed);
+gltf.buffers = [{ byteLength: packedLength }, { byteLength: raw.length, extensions: { EXT_meshopt_compression: { fallback: true } } }];
 
 /* ── Save ─────────────────────────────────────────────────────────────── */
 

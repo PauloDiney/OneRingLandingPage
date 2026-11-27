@@ -6,15 +6,18 @@ import { ATLAS_WIDTH, MAP_URL, RELIEF, type Vec3 } from '../../data/mapRegions';
 import { trackProgress } from './mapProgress';
 import { mapStore } from './mapStore';
 import { seaMaterial, terrainMaterial } from './mapTerrain';
+import { enhanceLand, withClouds } from './mapAmbient';
+import { terrainLods, type TerrainLods } from './mapTerrainLod';
 
 /*
  * The remodelled GLB carries its relief, albedo, forest canopy and monuments.
  * Older, untextured exports use the procedural materials and runtime miniatures.
  */
 
-// Neither Draco nor meshopt is used, so neither decoder is ever fetched (drei's Draco default is a CDN).
-const useAtlasModel = () => useGLTF(MAP_URL, false, false, trackProgress);
-useGLTF.preload(MAP_URL, false, false, trackProgress);
+// Meshopt-compressed (scripts/optimize-map.mjs). Its decoder ships inside the
+// bundle (three-stdlib); Draco is not used, so drei's Draco CDN is never fetched.
+const useAtlasModel = () => useGLTF(MAP_URL, false, true, trackProgress);
+useGLTF.preload(MAP_URL, false, true, trackProgress);
 
 
 export type MapFit = {
@@ -27,7 +30,54 @@ export type MapFit = {
   top: number;
   /** Height of the land (or sea) under a point, in atlas space. */
   groundAt: (x: number, z: number) => number;
+  /**
+   * Height of the land alone (under the water too), in atlas space, read
+   * straight from the relief's regular grid: cheap enough for thousands of
+   * calls. Only for a refined relief (scripts/refine-terrain.mjs).
+   */
+  heightAt: ((x: number, z: number) => number) | null;
+  /** The water's surface, in atlas space. */
+  waterLevel: number;
 };
+
+/**
+ * The refined relief is a regular grid split into tiles: gather its vertices
+ * back into one height field, and read it bilinearly.
+ */
+function gridHeights(surfaces: Mesh[], grid: [number, number], toAtlas: (v: Vector3) => Vector3) {
+  const [gw, gh] = grid;
+  const v = new Vector3();
+  const land = surfaces.filter((m) => m.userData.atlasRole === 'land');
+  const box = new Box3();
+  const points: Vector3[] = [];
+  for (const mesh of land) {
+    const position = mesh.geometry.getAttribute('position');
+    for (let i = 0; i < position.count; i++) {
+      v.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+      toAtlas(v);
+      box.expandByPoint(v);
+      points.push(v.clone());
+    }
+  }
+  const heights = new Float32Array(gw * gh);
+  const sx = (box.max.x - box.min.x) / (gw - 1);
+  const sz = (box.max.z - box.min.z) / (gh - 1);
+  for (const p of points) {
+    const i = Math.round((p.x - box.min.x) / sx);
+    const j = Math.round((p.z - box.min.z) / sz);
+    if (i >= 0 && j >= 0 && i < gw && j < gh) heights[j * gw + i] = p.y;
+  }
+  return (x: number, z: number) => {
+    const u = Math.min(gw - 1.001, Math.max(0, (x - box.min.x) / sx));
+    const w = Math.min(gh - 1.001, Math.max(0, (z - box.min.z) / sz));
+    const i = Math.floor(u);
+    const j = Math.floor(w);
+    const fu = u - i;
+    const fw = w - j;
+    const k = j * gw + i;
+    return (heights[k] * (1 - fu) + heights[k + 1] * fu) * (1 - fw) + (heights[k + gw] * (1 - fu) + heights[k + gw + 1] * fu) * fw;
+  };
+}
 
 type Props = {
   onReady: (fit: MapFit) => void;
@@ -44,8 +94,16 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
   // World → atlas space, for the terrain's colours: the land is moved and
   // scaled as it comes in, and the colours must not slide with it.
   const toAtlas = useMemo(() => new Matrix4(), []);
-  useFrame(() => {
+  // Levels of detail for the relief: every tile at full detail until the
+  // entrance has drawn the shadows (and a couple of frames after), then by distance.
+  const readyFrames = useRef(0);
+  useFrame(({ camera }) => {
     if (!bakedAtlas && root.current) toAtlas.copy(root.current.matrixWorld).invert();
+    const lods = scene.userData.terrainLods as TerrainLods | undefined;
+    if (!lods) return;
+    const ready = mapStore.get().phase === 'ready';
+    readyFrames.current = ready ? readyFrames.current + 1 : 0;
+    lods.update(camera, readyFrames.current < 3);
   });
 
   // Measure the model as it is, then derive the atlas transform from it:
@@ -65,7 +123,8 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
     const sea = new Box3();
     const surfaces: Mesh[] = [];
     scene.traverse((o) => {
-      if (!(o as Mesh).isMesh || o.userData.atlasRole === 'scenery') return;
+      // The relief's extra levels of detail are drawings of the same tiles: never measured, never hit.
+      if (!(o as Mesh).isMesh || o.userData.atlasRole === 'scenery' || o.userData.atlasRole === 'land-lod') return;
       surfaces.push(o as Mesh);
       (o.userData.atlasRole === 'land' ? land : sea).expandByObject(o);
     });
@@ -83,10 +142,16 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
     const water = bakedAtlas ? null : seaMaterial(toAtlas);
     scene.traverse((o) => {
       const mesh = o as Mesh;
-      if (!mesh.isMesh) return;
+      if (!mesh.isMesh || mesh.userData.atlasRole === 'land-lod') return;
       const isWater = mesh.userData.atlasRole === 'water';
       if (terrain && water) mesh.material = isWater ? water : terrain;
       const material = mesh.material as MeshStandardMaterial;
+      // The baked atlas comes alive: clouds, grain and rock on the land, clouds on the water.
+      if (bakedAtlas && !material.userData.ambient) {
+        material.userData.ambient = true;
+        if (mesh.userData.atlasRole === 'land') enhanceLand(material);
+        else if (isWater) withClouds(material, 'water');
+      }
       for (const texture of [material.map, material.normalMap]) {
         if (texture) texture.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
       }
@@ -104,10 +169,28 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
       return hit ? hit.point.y : 0;
     };
 
+    const grid = scene.userData.refinedTerrain?.grid as [number, number] | undefined;
+    // Once per loaded scene (StrictMode measures twice; the scene is shared).
+    if (grid && bakedAtlas && !scene.userData.terrainLods) {
+      scene.userData.terrainLods = terrainLods(surfaces.filter((m) => m.userData.atlasRole === 'land'));
+    }
+    const heightAt = grid
+      ? gridHeights(surfaces, grid, (v) => v.set((v.x - center.x) * scale, toAtlasY(v.y), (v.z - center.z) * scale))
+      : null;
+
     return {
       scale: [scale, scale * relief, scale] as Vec3,
       position: [-center.x * scale, -y0 * scale * relief, -center.z * scale] as Vec3,
-      info: { bakedAtlas, occluders: surfaces.map((current) => ({ current })), halfX: (size.x * scale) / 2, halfZ: (size.z * scale) / 2, top, groundAt },
+      info: {
+        bakedAtlas,
+        occluders: surfaces.map((current) => ({ current })),
+        halfX: (size.x * scale) / 2,
+        halfZ: (size.z * scale) / 2,
+        top,
+        groundAt,
+        heightAt,
+        waterLevel: sea.isEmpty() ? 0 : toAtlasY(sea.max.y),
+      },
     };
   }, [bakedAtlas, gl, scene, toAtlas]);
 
@@ -137,7 +220,7 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
 
   return (
     <group ref={root}>
-      {/* Accelerated raycasting: hotspot occlusion and debug picking stay cheap on 450k triangles. */}
+      {/* Accelerated raycasting: hotspot occlusion and debug picking stay cheap on 1.5M triangles. */}
       <Bvh firstHitOnly>
         <group scale={fit.scale} position={fit.position}>
           <primitive object={scene} onClick={debug ? onClick : undefined} />

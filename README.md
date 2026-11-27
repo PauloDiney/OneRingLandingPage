@@ -57,8 +57,13 @@ a jornada mostra **como foi atravessar**.
 
 ### O atlas (`/map/`)
 
-- O modelo é carregado com React Three Fiber, com luz de estúdio e câmera controlada por
-  `mapCamera.ts` (voos entre regiões com GSAP).
+- O modelo é carregado com React Three Fiber, com câmera controlada por `mapCamera.ts` (voos
+  entre regiões com GSAP).
+- **Luz** (`src/components/map/mapLighting.ts`): fim de tarde no Oeste. Um sol baixo e
+  quente vem de oés-sudoeste e projeta sombras longas para leste (mapa de sombra 4096 px,
+  enquadrado no mapa). O céu azulado ilumina o que está voltado para cima, uma contraluz
+  contorna as cristas e um céu procedural, nunca desenhado, ilumina tudo de leve e dá
+  reflexo à água. As árvores e pedras têm a base escurecida, como oclusão.
 - No celular, a renderização fica mais leve durante toda a visita.
 - Em `npm run dev`, `?debug` na URL liga a seleção de pontos para calibrar posições, e
   `window.__atlas` expõe a câmera e o estado (ex.: `__atlas.camera.flyTo('mordor')`). Nada
@@ -67,7 +72,36 @@ a jornada mostra **como foi atravessar**.
   puro, sem three.js. A jornada usa as mesmas coordenadas.
 - O GLB incorpora o relevo, a textura de cobertura do solo, as copas das florestas e as
   miniaturas. A versão editável fica em `models-src/Mapa3D.glb` e a rota serve a versão
-  compactada em `public/Models/Mapa3D.glb`. Ambas abrem em visualizadores glTF.
+  compactada em `public/Models/Mapa3D.glb` (posições e normais quantizadas e toda a
+  geometria comprimida com meshopt: 15,5 MB, contra 45 MB do mestre). O decodificador vem
+  dentro do bundle, sem CDN. Ambas abrem em visualizadores glTF.
+- O relevo é uma grade regular de 1024 × 728 vértices (1,5 milhão de triângulos, em 16
+  blocos), gerada por `scripts/refine-terrain.mjs` a partir da malha escaneada, que era
+  irregular e deixava paredes serrilhadas nos rios e cristas. O script rasteriza o relevo
+  num mapa de alturas, suaviza-o e transforma cada rio num vale com margens em rampa
+  (o leito continua sob a água). Perto dos lugares e das construções o terreno só é
+  suavizado, sem escavação, e as construções, os lugares e as árvores são assentados de
+  novo sobre o relevo novo.
+- **Vegetação e pedras** (`src/components/map/mapVegetation.ts`, dados em
+  `src/data/mapScenery.ts`): além das quatro florestas do GLB, o atlas gera no navegador os
+  bosques menores dos mapas da Terceira Era (Floresta de Chet, Matas dos Trolls, Drúadan,
+  Ithilien, Firien e outros), grupos de árvores e árvores soltas nos campos e às margens dos
+  rios, pinheiros nas encostas e pedras nos declives. Rohan, as Terras Castanhas, Dagorlad, os
+  Pântanos Mortos e Mordor ficam abertos, e cada lugar tem uma clareira. Tudo é determinístico
+  e desenhado com malhas instanciadas (uma chamada por tipo); no celular vai metade.
+- **Desempenho.** O relevo tem três níveis de detalhe por bloco (`mapTerrainLod.ts`): a
+  grade inteira de perto, metade e um quarto dos vértices de longe. Os níveis grosseiros
+  reaproveitam os mesmos vértices na GPU (só o índice muda), e uma saia escondida sob cada
+  borda interna tapa as frestas entre blocos de níveis diferentes. A grade inteira continua
+  sendo o que o cursor, os rótulos e as sombras usam. As árvores e pedras são cortadas em
+  blocos de 1,6 unidade: o que está fora da tela não é desenhado, e o que está longe usa
+  formas simples. Se os quadros vierem muito mais lentos que o pedido, a animação ambiente
+  baixa a resolução e, se ainda assim não der, para. Na visão geral, o quadro caiu de
+  2,5 milhões para cerca de 0,5 milhão de triângulos.
+- **Ambiente** (`src/components/map/mapAmbient.ts`): sombras de nuvens atravessam o mapa, as
+  árvores balançam com o vento e a água corre devagar. No terreno, um grão fino aparece de
+  perto e as encostas íngremes viram rocha em camadas, em vez da textura esticada. No celular
+  e com movimento reduzido o relógio fica parado e o mapa, estático.
 - A cor do terreno tem 4096 × 3072 pixels. O gerador combina as quatro amostras de
   `models-src/ground-materials.png` conforme bioma e inclinação. Mapas de normais
   dão relevo aos detalhes sob a luz da cena. As miniaturas também usam materiais
@@ -80,10 +114,12 @@ a jornada mostra **como foi atravessar**.
   têm escala ampliada para permitir a identificação na vista regional.
 - Para reconstruir o modelo a partir do backup, instale as dependências do projeto e
   disponibilize Python com NumPy e Pillow. Na raiz do repositório, execute os comandos abaixo.
-  Para compactar uma edição feita diretamente no GLB mestre, basta o segundo comando.
+  Para compactar uma edição feita diretamente no GLB mestre, basta o último comando. O
+  refinamento recusa um arquivo já refinado, para a suavização nunca ser aplicada duas vezes.
 
   ```bash
   python scripts/remodel-map.py backups/atlas-antes-da-remodelagem-2026-11-27.zip models-src/Mapa3D.glb
+  node scripts/refine-terrain.mjs
   node scripts/optimize-map.mjs
   ```
 
