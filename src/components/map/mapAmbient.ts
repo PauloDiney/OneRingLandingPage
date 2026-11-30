@@ -79,7 +79,9 @@ float ambMist(vec3 p) {
 
 /** Mist laid over the lit colour, before tone mapping (so it glows a little, like haze in sun). */
 const MIST_FRAGMENT = /* glsl */ `
-gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.62, 0.66, 0.7), 0.32 * ambMist(vAmbWorld));
+// Only in regional and close views: from the overview, banks of mist read as grey smudges.
+float mistNear = 1.0 - smoothstep(5.0, 8.0, distance(cameraPosition, vAmbWorld));
+gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.62, 0.66, 0.7), 0.32 * mistNear * ambMist(vAmbWorld));
 #include <tonemapping_fragment>
 `;
 
@@ -161,6 +163,12 @@ export function enhanceLand(material: MeshStandardMaterial, layers: GroundUnifor
           vec3 surface = land.color * tint * mix(clamp(.72+1.3*luma,.72,1.22), 1., snow);
           // Up close the local surface dominates; the cover keeps 20% so regions keep their hue.
           diffuseColor.rgb = mix(diffuseColor.rgb, mix(base, surface, .80), detail);
+        }
+        {
+          // The baked regional cover is muted: from afar give the regions their hue
+          // (the Shire's green, Rohan's gold, Mordor's ash), less so up close.
+          float coverLuma = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
+          diffuseColor.rgb = max(mix(vec3(coverLuma), diffuseColor.rgb, 1.2 - .12 * detail), 0.);
         }
         diffuseColor.rgb *= ambCloud(vAmbWorld.xz);`)
       .replace('#include <normal_fragment_maps>', /* glsl */ `#include <normal_fragment_maps>

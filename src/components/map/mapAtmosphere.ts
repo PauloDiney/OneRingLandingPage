@@ -10,6 +10,7 @@ import { DataTexture, LinearFilter, RedFormat, ShaderChunk, UnsignedByteType } f
  *   line, into the page's ink, so the map is a land seen through mist and
  *   not a slab with cut sides.
  * - Beyond, the existing fog still takes the far side of the map to ink.
+ * - A light colour grade (saturation) before all that, for every material.
  *
  * Done once, here, by replacing three.js's fog chunks: the atlas is the only
  * three.js scene on the site, so every material (land, water, trees, stones,
@@ -24,7 +25,9 @@ const HALF = { x: 5.0, z: 3.55 };
 /** Width of the band that dissolves at the edge, in atlas units. */
 const EDGE = 0.45;
 /** The haze: colour (sRGB, as the fog mixes after the colour space conversion) and strength. */
-const HAZE = { color: 'vec3(0.58, 0.65, 0.73)', strength: 0.45 };
+const HAZE = { color: 'vec3(0.50, 0.62, 0.78)', strength: 0.24 };
+/** Final colour lift for the whole map: saturation (1 = none). The site stays sober; the land should not look washed. */
+const GRADE = { saturation: 1.16 };
 
 const f = (n: number) => n.toFixed(3);
 
@@ -73,6 +76,9 @@ ShaderChunk.fog_pars_fragment = /* glsl */ `
 
 ShaderChunk.fog_fragment = /* glsl */ `
 #ifdef USE_FOG
+  // A light grade first: tone mapping greys the mid tones, this gives the regions their colour back.
+  float gradeLuma = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+  gl_FragColor.rgb = max(mix(vec3(gradeLuma), gl_FragColor.rgb, ${f(GRADE.saturation)}), 0.0);
   #ifdef FOG_EXP2
     float fogFactor = 1.0 - exp(- fogDensity * fogDensity * vFogDepth * vFogDepth);
   #else
@@ -81,7 +87,7 @@ ShaderChunk.fog_fragment = /* glsl */ `
     // haze keeps its proportions on every screen.
     // The front of the map stays clear; the far side, and far ranges seen
     // from a regional view, fade into the blue.
-    float haze = smoothstep(fogNear * 0.5, fogNear * 1.7, vFogDepth);
+    float haze = smoothstep(fogNear * 0.65, fogNear * 1.75, vFogDepth);
     haze *= mix(1.0, 0.55, smoothstep(0.04, 0.32, vFogWorld.y));
     gl_FragColor.rgb = mix(gl_FragColor.rgb, ${HAZE.color}, haze * ${f(HAZE.strength)});
   #endif

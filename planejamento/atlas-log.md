@@ -134,3 +134,16 @@ As árvores 3D low-poly viraram fotos. Cada árvore é um quad vertical com a vi
 - **Bug corrigido:** a função de desfoque usada aqui, copiada de `build-tree-atlas.mjs`, devolvia o próprio array de entrada já sobrescrito pelas trocas de buffer. No mapa de vales isso zerava a cavidade. No atlas das árvores, a limpeza das bordas usava um alfa já desfocado. As duas foram corrigidas e o atlas foi regerado (556 KB e 176 KB).
 - **Custo:** nenhum triângulo a mais; um texture fetch e um pouco de ruído por pixel. Moria (desktop, 1280 × 720): 525.744 triângulos, 54 chamadas. Celular sem animação (a bruma fica parada, a névoa continua).
 - `npx tsc -b` e `npm run build` passaram; console sem erros numa aba limpa, desktop e 375 px, sem rolagem horizontal.
+
+<a id="cor"></a>
+
+## 30/11/2026 — Passe de cor (Claude)
+
+De longe, o mapa estava acinzentado: a névoa de distância (força 0,45) cobria a metade de trás, os bancos de bruma viravam manchas cinza na visão geral, a cobertura regional do GLB é apagada de propósito e o tone mapping ACES tira saturação dos meios-tons.
+
+- Névoa de distância mais fraca e mais azul (força 0,24, cor `vec3(0.50, 0.62, 0.78)`, começando a 0,65 × `fogNear`).
+- A bruma dos vales só aparece até ~5–8 unidades da câmera: vistas de região e de perto, não na visão geral.
+- Cobertura regional com saturação × 1,2 de longe (× 1,08 de perto, onde as texturas já têm cor).
+- Um leve realce de saturação final (× 1,16) para todos os materiais, no trecho de névoa (`mapAtmosphere.ts`, `GRADE`).
+
+Resultado: o Condado verde, Rohan dourado, as Terras Castanhas cor de ferrugem, Mordor marrom-avermelhado e o mar mais azul, sem fugir do tom sóbrio. Nenhum custo de desempenho.
