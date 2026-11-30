@@ -6,7 +6,8 @@ import { ATLAS_WIDTH, MAP_URL, RELIEF, type Vec3 } from '../../data/mapRegions';
 import { trackProgress } from './mapProgress';
 import { mapStore } from './mapStore';
 import { seaMaterial, terrainMaterial } from './mapTerrain';
-import { enhanceLand, withClouds } from './mapAmbient';
+import { ambient, enhanceLand, withClouds } from './mapAmbient';
+import { useGroundLayers } from './mapGroundLayers';
 import { terrainLods, type TerrainLods } from './mapTerrainLod';
 
 /*
@@ -91,6 +92,7 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
   const { scene } = useAtlasModel();
   const gl = useThree((state) => state.gl);
   const bakedAtlas = scene.userData.bakedAtlas === true;
+  const groundLayers = useGroundLayers(bakedAtlas, compact, gl.capabilities.getMaxAnisotropy());
   const [marker, setMarker] = useState<Vec3 | null>(null);
   const root = useRef<Group>(null);
   useImperativeHandle(ref, () => root.current!, []);
@@ -101,7 +103,10 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
   // entrance has drawn the shadows (and a couple of frames after), then by distance.
   const readyFrames = useRef(0);
   useFrame(({ camera }) => {
-    if (!bakedAtlas && root.current) toAtlas.copy(root.current.matrixWorld).invert();
+    if (root.current) {
+      toAtlas.copy(root.current.matrixWorld).invert();
+      if (bakedAtlas) ambient.uniforms.uWorldToAtlas.value.copy(toAtlas);
+    }
     const lods = scene.userData.terrainLods as TerrainLods | undefined;
     if (!lods) return;
     const ready = mapStore.get().phase === 'ready';
@@ -143,6 +148,7 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
 
     const terrain = bakedAtlas ? null : terrainMaterial(new Vector2(top * 0.04, top * 0.85), toAtlas);
     const water = bakedAtlas ? null : seaMaterial(toAtlas);
+    const patchedLand = new Set<MeshStandardMaterial>();
     scene.traverse((o) => {
       const mesh = o as Mesh;
       if (!mesh.isMesh || mesh.userData.atlasRole === 'land-lod') return;
@@ -155,11 +161,12 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
       const isWater = mesh.userData.atlasRole === 'water';
       if (terrain && water) mesh.material = isWater ? water : terrain;
       const material = mesh.material as MeshStandardMaterial;
-      // The baked atlas comes alive: clouds, grain and rock on the land, clouds on the water.
-      if (bakedAtlas && !material.userData.ambient) {
+      if (groundLayers && mesh.userData.atlasRole === 'land' && !patchedLand.has(material)) {
+        enhanceLand(material, groundLayers, compact);
+        patchedLand.add(material);
+      } else if (bakedAtlas && isWater && !material.userData.ambient) {
         material.userData.ambient = true;
-        if (mesh.userData.atlasRole === 'land') enhanceLand(material);
-        else if (isWater) withClouds(material, 'water');
+        withClouds(material, 'water');
       }
       for (const texture of [material.map, material.normalMap]) {
         if (texture) texture.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
@@ -201,7 +208,7 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
         waterLevel: sea.isEmpty() ? 0 : toAtlasY(sea.max.y),
       },
     };
-  }, [bakedAtlas, compact, gl, scene, toAtlas]);
+  }, [bakedAtlas, compact, gl, groundLayers, scene, toAtlas]);
 
   // A passive effect: by now every ref in the scene (the group the entrance
   // moves, the lights it brightens) is attached.

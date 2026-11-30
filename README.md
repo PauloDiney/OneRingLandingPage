@@ -102,9 +102,16 @@ a jornada mostra **como foi atravessar**.
   baixa a resolução e, se ainda assim não der, para. Na visão geral, o quadro caiu de
   2,5 milhões para menos de 0,6 milhão de triângulos no desktop.
 - **Ambiente** (`src/components/map/mapAmbient.ts`): sombras de nuvens atravessam o mapa, as
-  árvores balançam com o vento e a água corre devagar. No terreno, um grão fino aparece de
-  perto e as encostas íngremes viram rocha em camadas, em vez da textura esticada. No celular
-  e com movimento reduzido o relógio fica parado e o mapa, estático.
+  árvores balançam com o vento e a água corre devagar. No celular e com movimento reduzido
+  o relógio fica parado e o mapa, estático.
+- **Terreno de perto.** A cor regional do GLB orienta a mistura de grama, capim seco e terra.
+  A inclinação expõe rocha, e a neve se acumula nas partes altas e menos íngremes. No desktop,
+  a rocha é projetada em três planos para que as fraturas acompanhem as paredes. Ao afastar a
+  câmera, os detalhes desaparecem gradualmente e prevalece a cobertura regional.
+  Os cinco pares de cor e normais em `public/textures/terrain/` têm 1024 px. O modo compacto
+  carrega as versões de 512 px e usa apenas a projeção horizontal. A intensidade das normais
+  é 0,4 para grama, capim, terra e rocha. [Créditos das texturas](public/textures/CREDITS.md)
+  e [comparativo da Etapa 2](planejamento/atlas-log.md#etapa-2).
 - A cor do terreno tem 4096 × 3072 pixels. O gerador combina as quatro amostras de
   `models-src/ground-materials.png` conforme bioma e inclinação. Mapas de normais
   dão relevo aos detalhes sob a luz da cena. As miniaturas também usam materiais

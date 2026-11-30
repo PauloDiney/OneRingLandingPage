@@ -1,4 +1,6 @@
-import type { Material, MeshStandardMaterial, Texture } from 'three';
+import { Matrix4, type Material, type MeshStandardMaterial, type Texture } from 'three';
+import type { GroundUniforms } from './mapGroundLayers';
+import terrainLayers from './terrainLayers.glsl?raw';
 
 /*
  * What keeps the atlas alive between flights: one clock, shared by every
@@ -8,15 +10,18 @@ import type { Material, MeshStandardMaterial, Texture } from 'three';
  *   (a low-frequency noise in atlas space, darkening the diffuse colour).
  * - Wind: the trees lean a little, each in its own rhythm.
  * - Water: its ripples slide slowly.
- * - Land, close up: a fine grain in the grass, and steep faces drawn as
- *   layered rock instead of the stretched cover texture.
+ * - Land: local biome textures near the camera, the baked cover at a distance.
  *
  * The clock only runs where the page asks for it (wide screens, motion
  * allowed); elsewhere it stays at zero and the same shaders draw a still
  * map, clouds and all.
  */
 export const ambient = {
-  uniforms: { uTime: { value: 0 } },
+  uniforms: {
+    uTime: { value: 0 },
+    uWorldToAtlas: { value: new Matrix4() },
+    uLandNormalScale: { value: 0.4 },
+  },
 };
 
 /** Value noise and its fractal sum, in GLSL. Shared by every chunk below. */
@@ -94,44 +99,59 @@ export function withClouds(material: Material, key: string) {
   return material;
 }
 
-/**
- * The land: clouds, a fine grain that only shows up close (it fades with the
- * screen-space size of its own pattern, so it never shimmers from afar), and
- * rock on the steep faces, where the flat cover texture would be stretched
- * into streaks.
- */
-export function enhanceLand(material: MeshStandardMaterial) {
+/** The same five local materials serve all baked land tiles and their LODs. */
+export function enhanceLand(material: MeshStandardMaterial, layers: GroundUniforms, compact: boolean) {
   material.onBeforeCompile = (shader) => {
     attach(shader);
+    Object.assign(shader.uniforms, layers, {
+      uWorldToAtlas: ambient.uniforms.uWorldToAtlas,
+      uLandNormalScale: ambient.uniforms.uLandNormalScale,
+    });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying float vAmbUp;')
-      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvAmbUp = normalize(mat3(modelMatrix) * objectNormal).y;');
+      .replace('#include <common>', `#include <common>
+        uniform mat4 uWorldToAtlas;
+        varying vec3 vLandPoint;
+        varying vec3 vLandNormal;`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+        vLandNormal = normalize(mat3(uWorldToAtlas * modelMatrix) * objectNormal);`)
+      .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+        vLandPoint = (uWorldToAtlas * vec4(vAmbWorld, 1.)).xyz;`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vAmbUp;')
-      .replace(
-        '#include <map_fragment>',
-        /* glsl */ `#include <map_fragment>
-        {
-          vec2 p = vAmbWorld.xz;
-          // Grain: tufts and soil, at two scales, gone before it could alias.
-          float fade = 1.0 - smoothstep(0.35, 1.1, length(fwidth(p * 140.0)));
-          float grain = (ambNoise(p * 140.0) - 0.5) * 0.16 + (ambNoise(p * 520.0) - 0.5) * 0.10;
-          diffuseColor.rgb *= 1.0 + grain * fade;
-
-          // Steep faces: layered rock, banded along the height, tinted by the land around it.
-          float steep = smoothstep(0.78, 0.5, vAmbUp);
-          float strata = ambNoise(vec2(dot(p, vec2(0.7, 0.7)) * 22.0, vAmbWorld.y * 210.0));
-          float chips = ambNoise(p * 260.0 + vAmbWorld.y * 90.0);
-          vec3 rock = mix(vec3(0.30, 0.285, 0.27), diffuseColor.rgb, 0.35) * (0.72 + 0.38 * strata + 0.12 * chips);
-          diffuseColor.rgb = mix(diffuseColor.rgb, rock, steep * 0.85);
-
-          diffuseColor.rgb *= ambCloud(p);
-        }`,
-      );
+      .replace('#include <common>', `#include <common>\n${compact ? '#define ATLAS_PLANAR_ROCK' : ''}\n${terrainLayers}`)
+      .replace('#include <map_fragment>', /* glsl */ `#include <map_fragment>
+        vec3 landDx = dFdx(vLandPoint), landDy = dFdy(vLandPoint);
+        float footprint = 40. * length(fwidth(vLandPoint));
+        float detail = 1. - smoothstep(.16, .65, footprint);
+        float rock = 0., snow = 0.;
+        vec3 landN = normalize(vLandNormal);
+        GroundSample land = GroundSample(vec3(0.), vec3(0.), 1.);
+        if (detail > 0.) {
+          // Filter the cover before reading its biome. Fine planar streaks from the
+          // original map must not determine the colour of each fragment of a cliff.
+          vec3 macro = textureLod(map, vMapUv, 4.).rgb;
+          land = groundLayers(macro, landN, vLandPoint, landDx, landDy, rock, snow);
+          float luma = dot(macro, vec3(.2126,.7152,.0722));
+          vec3 tint = clamp(macro / max(luma,.025), .45, 1.7);
+          tint = mix(tint, vec3(1.), .65*rock + .93*snow);
+          vec3 base = mix(diffuseColor.rgb, macro, .40 + .60*rock);
+          vec3 surface = land.color * tint * mix(clamp(.72+1.3*luma,.72,1.22), 1., snow);
+          // Up close the local surface dominates; the cover keeps 20% so regions keep their hue.
+          diffuseColor.rgb = mix(diffuseColor.rgb, mix(base, surface, .80), detail);
+        }
+        diffuseColor.rgb *= ambCloud(vAmbWorld.xz);`)
+      .replace('#include <normal_fragment_maps>', /* glsl */ `#include <normal_fragment_maps>
+        if (detail > 0.) {
+          // Whiteout in a common frame: add tangent components and multiply
+          // normal components. Each projected/rotated sample carries its own axes.
+          vec3 geom = nonPerturbedNormal;
+          vec3 base = normalize(mix(normal, geom, detail * (.45 + .55*(rock + snow))));
+          vec3 tangent = mat3(viewMatrix) * (land.tilt - landN * dot(landN, land.tilt));
+          float baseZ = dot(base, geom);
+          normal = normalize(base + detail * (tangent + geom * baseZ * (land.nz - 1.)));
+        }`);
   };
-  material.customProgramCacheKey = () => 'amb-land';
+  material.customProgramCacheKey = () => compact ? 'atlas-land-planar-v2' : 'atlas-land-triplanar-v2';
   material.needsUpdate = true;
-  return material;
 }
 
 /**

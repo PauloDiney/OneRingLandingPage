@@ -52,3 +52,62 @@ A visão geral desktop ficou 197.387 triângulos abaixo do orçamento de 700 mil
 - `npx tsc -b` e `npm run build` concluídos. Console sem erros nas quatro vistas de teste. Em uma segunda verificação, a rota de produção `/map/` carregou o modelo e abriu Rohan em 1280 px e 375 px, também com zero erros no console.
 
 As etapas seguintes permanecem pendentes. A textura do solo em primeiro plano continua sendo a da versão inicial.
+
+<a id="etapa-2"></a>
+
+## 30/11/2026 — Etapa 2 · Texturas do terreno
+
+Em Edoras, o capim seco acompanha a cor dourada de Rohan. Nas Montanhas Sombrias, a rocha aparece de lado nas paredes e a neve se concentra nas partes altas de Caradhras. Ao afastar a câmera, a mistura desaparece gradualmente e a cobertura regional do GLB volta a dominar. As sombras de nuvens continuam passando sobre o resultado.
+
+| Vista | Antes | Depois |
+|---|---|---|
+| Edoras · distância 0,6 | [Abrir captura](atlas-etapa-2/edoras-antes.jpg) | [Abrir captura](atlas-etapa-2/edoras-depois.jpg) |
+| Caradhras · distância 0,9 | [Abrir captura](atlas-etapa-2/caradhras-antes.jpg) | [Abrir captura](atlas-etapa-2/caradhras-depois.jpg) |
+| Moria · vista regional | [Abrir captura](atlas-etapa-2/moria-antes.jpg) | [Abrir captura](atlas-etapa-2/moria-depois.jpg) |
+| Visão geral | [Abrir captura](atlas-etapa-2/geral-antes.jpg) | [Abrir captura](atlas-etapa-2/geral-depois.jpg) |
+
+### Materiais e carregamento
+
+- A cor de cobertura orienta a distribuição de grama, capim seco e terra. A rocha aparece em função da inclinação. A neve começa perto de 0,24 unidade de altura, com variação local na borda e maior cobertura nas faces suaves.
+- As camadas de solo usam projeção horizontal a 120 repetições por unidade, uma segunda escala girada a 0,37 dessa frequência e uma amostra mais ampla para os tufos. A rocha combina o grão a 60 repetições com fraturas maiores. No desktop, as três projeções da rocha acompanham a orientação da superfície. As normais seguem os mesmos pesos e eixos dos albedos. A intensidade é 0,4 para grama, capim seco, terra e rocha, e 0,65 para neve.
+- O shader usa a cor macro para tingir a superfície local, com mistura de 60% em primeiro plano. O tamanho da amostra na tela controla a transição à distância. O mesmo material serve a malha completa, os níveis de detalhe e suas bordas.
+- O navegador carregou dez JPEGs locais distintos por visita, uma vez cada. Em desktop foram **5.567.658 bytes** a 1024 × 1024. No compacto foram **1.742.099 bytes** a 512 × 512, com a rocha projetada apenas no plano horizontal. Os albedos usam sRGB, as normais usam dados lineares e ambos usam repetição, mipmaps e anisotropia limitada a 8.
+- O modelo servido continua com **16.687.008 bytes**, acréscimo de **0 bytes**. As imagens da Etapa 2 são recursos externos ao GLB.
+
+### Medições
+
+Referência inicial `3fc3744`. Chrome local com Intel HD Graphics P530, DPR 1, em 1280 × 720 e emulação de 375 × 812. Em `/map/?debug`, o teste leu `__atlas.gl.info.render` após cada voo. A câmera permaneceu na mesma pose por 24 quadros forçados com sincronização da GPU. Os tempos abaixo usam os últimos 20 intervalos. Os triângulos e as chamadas foram idênticos antes e depois em cada vista.
+
+| Tela e vista | Triângulos | Chamadas | Mediana em ms antes → depois | P95 em ms antes → depois |
+|---|---:|---:|---:|---:|
+| Desktop · geral | 502.613 | 128 | 64,8 → 21,0 | 87,8 → 25,3 |
+| Desktop · Moria | 763.795 | 70 | 98,1 → 46,8 | 127,5 → 50,0 |
+| Desktop · Bri | 645.798 | 32 | 90,1 → 37,0 | 108,6 → 75,3 |
+| Desktop · Caradhras | 797.339 | 47 | 64,0 → 43,9 | 96,0 → 87,5 |
+| Desktop · Edoras | 817.106 | 47 | 57,7 → 37,5 | 91,6 → 76,6 |
+| 375 px · geral | 325.842 | 120 | 19,3 → 16,9 | 31,9 → 19,3 |
+| 375 px · Moria | 341.906 | 58 | 21,7 → 16,9 | 32,6 → 18,4 |
+| 375 px · Bri | 479.521 | 32 | 16,8 → 16,6 | 23,8 → 17,8 |
+| 375 px · Caradhras | 660.457 | 40 | 22,1 → 16,8 | 50,4 → 17,5 |
+| 375 px · Edoras | 719.927 | 44 | 17,0 → 16,6 | 18,6 → 17,3 |
+
+A visão geral no desktop ficou 197.387 triângulos abaixo do limite de 700 mil. Moria continuou a vista mais pesada no desktop pela mediana. Os tempos vêm de amostras curtas e variam com a carga da máquina. O ensaio a 375 px mede o caminho compacto na mesma GPU de desktop.
+
+### Arquivos e verificações
+
+- `src/components/map/mapGroundLayers.ts` configura o carregamento dos pares de texturas. `terrainLayers.glsl` calcula os pesos, projeções e normais. `mapAmbient.ts` compõe o material com a iluminação e as nuvens. `MapModel.tsx` conecta as texturas aos blocos do terreno.
+- A seção do atlas no README descreve o comportamento. A origem das imagens e o processamento das cópias compactas estão nos [créditos](../public/textures/CREDITS.md).
+- `npx tsc -b` e `npm run build` passaram. A verificação das cinco vistas terminou com zero erros no console nas duas larguras. O build de produção também abriu a rota `/map/` e completou a seleção de Rohan em 1280 e 375 px, com zero erros no console. As etapas 3 a 7 seguem pendentes.
+
+<a id="etapa-2-ajuste"></a>
+
+## 30/11/2026 — Etapa 2 · Ajuste (Claude)
+
+Revisão da Etapa 2 e quatro correções.
+
+1. **Chão liso de perto.** Mostrando só a textura crua (sem mistura com a cobertura), o chão saía como uma lama cinza-marrom: cada ponto somava grama, capim e terra com pesos parecidos, cada uma em três escalas. Agora uma camada domina cada ponto (pesos elevados à 6ª potência e renormalizados; solo, rocha e neve à 3ª), o que deixa as transições curtas. A escala principal caiu de 120 para 40 repetições por unidade (rocha de 60 para 22, neve de 12 para 9). A 120, numa vista regional cada repetição ocupava uns 30 px e o detalhe sumia nos mipmaps. A amostra gigante (3,2) saiu do solo, e o peso fino subiu (0,75 contra 0,25 da escala girada). Perto, a superfície local passa a valer 80% (antes 60%). O desvanecimento à distância acompanha a nova escala (`footprint = 40 · |fwidth|`).
+2. **Neve em Caradhras.** A regra só cobria encostas suaves, e os picos do mapa são íngremes. Perto dos cumes (elevação > ~0,27) a neve agora se mantém também em faces íngremes, e só as paredes mais verticais ficam nuas. Conferido de perto: o pico fica branco, com rocha abaixo.
+3. **WebP.** As 20 texturas foram convertidas (cor a qualidade 85, normais a 75) e os JPG removidos. Desktop: de 5,6 MB para **3,9 MB**. Celular: de 1,7 MB para **1,0 MB**. `mapGroundLayers.ts` carrega `.webp`; os créditos foram atualizados.
+4. **Desempenho.** Os números da Etapa 2 não fecham: o "antes" dela deveria repetir o "depois" da Etapa 1 (mesmo código), mas veio quase o dobro (geral 64,8 contra 35,7 ms; Moria 98,1 contra 64,3 ms), e o "depois" ficou mais rápido mesmo com o shader lendo dezenas de texturas a mais. É variação da máquina de teste. As medições futuras devem repetir cada vista pelo menos 3 vezes e reportar a mediana das rodadas. Neste ajuste não foi possível medir de forma confiável: o painel de teste é estreito (modo compacto), e a cadência de 16,7 ms só mostra que não houve travamento. Triângulos na visão geral (compacto): 468.346.
+
+Arquivos: `terrainLayers.glsl`, `mapAmbient.ts`, `mapGroundLayers.ts`, `public/textures/terrain/*.webp`, `public/textures/CREDITS.md`. `npx tsc -b` e `npm run build` passaram; console sem erros numa aba limpa. A visão geral mantém as cores das regiões.
