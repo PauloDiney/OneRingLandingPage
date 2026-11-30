@@ -82,6 +82,13 @@ a jornada mostra **como foi atravessar**.
   (o leito continua sob a água). Perto dos lugares e das construções o terreno só é
   suavizado, sem escavação, e as construções, os lugares e as árvores são assentados de
   novo sobre o relevo novo.
+- **Árvores com imagem** (`src/components/map/mapTrees.ts`, desenhadas em `MapScenery.tsx`):
+  cada árvore é uma foto de lado que sempre encara a câmera (e se inclina para trás quando a
+  câmera sobe), mais a copa vista de cima, que aparece só em vistas quase verticais. São
+  4 triângulos por árvore. As seis espécies (carvalho, faia, bétula, pinheiro, abeto e
+  mallorn, só em Lothlórien) ficam num atlas montado por `node scripts/build-tree-atlas.mjs`
+  a partir de `models-src/trees/`, com as bordas tratadas para não formar halo. As quatro
+  florestas que o GLB traz em 3D ficam ocultas e são plantadas com imagens.
 - **Vegetação e pedras** (`src/components/map/mapVegetation.ts`, dados em
   `src/data/mapScenery.ts`): além das quatro florestas do GLB, o atlas gera no navegador os
   bosques menores dos mapas da Terceira Era (Floresta de Chet, Matas dos Trolls, Drúadan,

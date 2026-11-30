@@ -39,6 +39,11 @@ export const WOODS: Wood[] = [
   { id: 'north-ithilien', kind: 'broadleaf', density: 3800, outline: [[1.57, 0.94], [1.72, 0.92], [1.77, 1.15], [1.74, 1.36], [1.62, 1.36], [1.58, 1.15]] },
   { id: 'south-ithilien', kind: 'broadleaf', density: 3400, outline: [[1.6, 1.58], [1.74, 1.6], [1.76, 1.82], [1.7, 1.98], [1.6, 1.92], [1.58, 1.75]] },
   { id: 'lebennin', kind: 'broadleaf', density: 900, outline: [[0.55, 1.7], [1.1, 1.75], [1.2, 2.05], [0.75, 2.1], [0.5, 1.95]] },
+  // The great forests (until Etapa 3 they were baked into the GLB as 3D trees; the
+  // outlines are the ones scripts/remodel-map.py paints into the land cover).
+  { id: 'mirkwood', kind: 'mixed', density: 1500, outline: [[0.72, -2.69], [1.24, -2.77], [1.47, -2.54], [1.54, -2.27], [1.78, -2.05], [1.82, -1.58], [1.66, -1.28], [1.43, -1.24], [1.48, -1.08], [1.69, -1.1], [1.71, -0.84], [1.56, -0.57], [1.19, -0.49], [0.79, -0.58], [0.67, -0.73], [0.89, -1.09], [0.94, -1.37], [0.81, -1.7], [0.7, -2.05], [0.61, -2.43]] },
+  { id: 'fangorn', kind: 'broadleaf', density: 3600, outline: [[-0.46, -0.05], [-0.31, -0.18], [-0.08, -0.2], [0.11, -0.13], [0.16, 0.08], [0.1, 0.26], [-0.08, 0.3], [-0.19, 0.4], [-0.4, 0.38], [-0.51, 0.18]] },
+  { id: 'lothlorien', kind: 'broadleaf', density: 4200, outline: [[-0.1, -0.75], [0.1, -0.83], [0.32, -0.79], [0.41, -0.69], [0.35, -0.55], [0.23, -0.56], [0.06, -0.61], [-0.1, -0.65]] },
   // Rhovanion.
   { id: 'east-bight-edge', kind: 'mixed', density: 1200, outline: [[0.55, -1.0], [0.68, -1.05], [0.72, -0.62], [0.6, -0.55]] },
 ];

@@ -111,3 +111,16 @@ Revisão da Etapa 2 e quatro correções.
 4. **Desempenho.** Os números da Etapa 2 não fecham: o "antes" dela deveria repetir o "depois" da Etapa 1 (mesmo código), mas veio quase o dobro (geral 64,8 contra 35,7 ms; Moria 98,1 contra 64,3 ms), e o "depois" ficou mais rápido mesmo com o shader lendo dezenas de texturas a mais. É variação da máquina de teste. As medições futuras devem repetir cada vista pelo menos 3 vezes e reportar a mediana das rodadas. Neste ajuste não foi possível medir de forma confiável: o painel de teste é estreito (modo compacto), e a cadência de 16,7 ms só mostra que não houve travamento. Triângulos na visão geral (compacto): 468.346.
 
 Arquivos: `terrainLayers.glsl`, `mapAmbient.ts`, `mapGroundLayers.ts`, `public/textures/terrain/*.webp`, `public/textures/CREDITS.md`. `npx tsc -b` e `npm run build` passaram; console sem erros numa aba limpa. A visão geral mantém as cores das regiões.
+
+<a id="etapa-3"></a>
+
+## 30/11/2026 — Etapa 3 · Árvores com imagem (Claude)
+
+As árvores 3D low-poly viraram fotos. Cada árvore é um quad vertical com a vista de lado, que sempre encara a câmera e se inclina para trás em metade do ângulo de elevação (de cima ela ainda lê como árvore), mais um quad horizontal com a copa vista de cima, que só aparece quando a câmera olha quase na vertical (elevação de ~46° a ~68°). São 4 triângulos por árvore, com vento, sombras de nuvens e sombra projetada (um `customDepthMaterial` com o mesmo shader faz a árvore encarar o sol no passe de sombra).
+
+- **Atlas:** seis espécies (carvalho, faia, bétula, pinheiro, abeto e mallorn), de lado (256 × 512) e de cima (256 × 256), em `public/textures/trees/atlas.webp` (1536 × 768, 514 KB) e `atlas_512.webp` (166 KB, celular). Montado por `scripts/build-tree-atlas.mjs` a partir de `models-src/trees/`: a cor da folhagem é espalhada nas áreas transparentes e o branco é retirado das bordas semitransparentes, para os mipmaps não formarem halo.
+- **Espécies:** bétulas no norte e nos contrafortes, carvalhos no Condado e em Ithilien, faias no resto; pinheiros embaixo e abetos no alto; mallorns só em Lothlórien. Cada árvore pode sair espelhada e tem um tom levemente diferente.
+- **Transparência:** `alphaTest` 0,42 com alpha-to-coverage (bordas suaves com o MSAA). O alfa é reforçado conforme o nível de mipmap, para as copas distantes não afinarem até sumir.
+- **Florestas grandes:** Floresta das Trevas, Fangorn e Lothlórien entraram em `src/data/mapScenery.ts`, com os contornos de `remodel-map.py`. As quatro florestas 3D do GLB ficam ocultas (`MapModel.tsx`, `BAKED_FORESTS`). Elas ainda ocupam ~1,4 MB do GLB; removê-las do pipeline é uma limpeza futura.
+- **Números (desktop 1280 × 720):** 14.191 latifoliadas e 6.572 coníferas (antes eram cerca de 10,6 mil procedurais, mais 1,8 mil no GLB). Visão geral: **246.176 triângulos e 104 chamadas** (antes: 502.613 e 128). Celular, Gondor: 158.256 triângulos. Console sem erros nas duas larguras; `npx tsc -b` e `npm run build` passaram.
+- **Pendente:** o código das árvores 3D (`sceneryGeometry` para broadleaf/conifer, `swayingTrees`) ficou sem uso e pode ser removido. A Etapa 3 pedia também a "massa de copa" no chão vista de longe: a textura de cobertura do GLB já pinta as florestas de verde-escuro, e as copas continuam visíveis na visão geral, então isso não foi feito.

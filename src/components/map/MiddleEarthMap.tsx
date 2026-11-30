@@ -226,7 +226,7 @@ function Scene({ shadows, debug, compact }: SceneProps) {
       <group ref={world}>
         <MapModel ref={model} onReady={onReady} debug={debug} compact={compact} />
         {landmarks && <MapLandmarks pieces={landmarks} shadows={shadows} />}
-        {scenery && <MapScenery scenery={scenery} shadows={shadows} />}
+        {scenery && <MapScenery scenery={scenery} shadows={shadows} compact={compact} />}
         {MAP_REGIONS.map((region) => (
           <MapHotspot key={region.id} region={region} occluders={occluders} />
         ))}

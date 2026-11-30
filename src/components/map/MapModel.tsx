@@ -23,6 +23,9 @@ useGLTF.preload(MAP_URL, false, true, trackProgress);
 // Picking targets the land. Keep the BVH from reordering indices grouped by tree.
 const skipForestRaycast = () => {};
 
+/** The forests the GLB carries as 3D trees; the sprite trees replace them. */
+const BAKED_FORESTS = new Set(['Mirkwood', 'Fangorn', 'Lothlorien', 'Old Forest']);
+
 export type MapFit = {
   bakedAtlas: boolean;
   occluders: { current: Mesh }[];
@@ -160,6 +163,9 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
       }
       const isWater = mesh.userData.atlasRole === 'water';
       if (terrain && water) mesh.material = isWater ? water : terrain;
+      // The great forests baked into the model as low-poly 3D trees are drawn
+      // as pictures instead (mapTrees.ts, MapScenery.tsx).
+      if (bakedAtlas && mesh.userData.atlasRole === 'scenery' && BAKED_FORESTS.has(mesh.name)) mesh.visible = false;
       const material = mesh.material as MeshStandardMaterial;
       if (groundLayers && mesh.userData.atlasRole === 'land' && !patchedLand.has(material)) {
         enhanceLand(material, groundLayers, compact);

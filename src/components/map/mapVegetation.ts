@@ -13,7 +13,7 @@ import { CLEARINGS, OPEN, WOODS } from '../../data/mapScenery';
 
 export type SceneryKind = 'broadleaf' | 'conifer' | 'rock';
 
-export type Instance = { x: number; y: number; z: number; height: number; width: number; turn: number; tint: Color; normal?: Vector3 };
+export type Instance = { x: number; y: number; z: number; height: number; width: number; turn: number; tint: Color; normal?: Vector3; /** The named wood it grows in, if any. */ wood?: string };
 
 export type Scenery = Record<SceneryKind, Instance[]>;
 
@@ -107,7 +107,7 @@ export function buildScenery({ heightAt, waterLevel, halfX, halfZ, compact }: Op
     return 1;
   };
 
-  const plant = (kind: SceneryKind, x: number, z: number, g: ReturnType<typeof ground>) => {
+  const plant = (kind: SceneryKind, x: number, z: number, g: ReturnType<typeof ground>, wood?: string) => {
     const rock = kind === 'rock';
     const [lo, hi] = SIZE[kind];
     const size = lo + rand() * (hi - lo);
@@ -121,7 +121,7 @@ export function buildScenery({ heightAt, waterLevel, halfX, halfZ, compact }: Op
     if (compact && accepted[kind]++ % 2 === 1) return;
     const normal = rock ? new Vector3(-g.dx, 1, -g.dz).normalize() : undefined;
     const y = normal ? g.y - 0.4 * height / normal.y : g.y - 0.06 * height;
-    out[kind].push({ x, y, z, height, width, turn, tint: new Color(tint), normal });
+    out[kind].push({ x, y, z, height, width, turn, tint: new Color(tint), normal, wood });
   };
 
   /** Dry, not too steep and not too high. */
@@ -148,7 +148,7 @@ export function buildScenery({ heightAt, waterLevel, halfX, halfZ, compact }: Op
       if (noise(x * 40, z * 40) < 0.22) continue;
       const kind = wood.kind === 'mixed' ? (rand() < 0.5 ? 'conifer' : 'broadleaf') : wood.kind;
       const g = fits(kind, x, z);
-      if (g) plant(kind, x, z, g);
+      if (g) plant(kind, x, z, g, wood.id);
     }
   }
 

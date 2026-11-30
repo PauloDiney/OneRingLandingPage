@@ -79,7 +79,8 @@ vAmbWorld = (modelMatrix * ambWorld).xyz;
 
 type Shader = Parameters<NonNullable<Material['onBeforeCompile']>>[0];
 
-function attach(shader: Shader) {
+/** Gives a shader the shared clock, the world position and the cloud noise (mapTrees.ts uses it too). */
+export function attach(shader: Shader) {
   shader.uniforms.uTime = ambient.uniforms.uTime;
   shader.vertexShader = VERTEX_HEAD + shader.vertexShader.replace('#include <project_vertex>', VERTEX_WORLD);
   shader.fragmentShader = FRAGMENT_HEAD + shader.fragmentShader;
