@@ -46,7 +46,8 @@ function load(file, w, h, inset) {
 
 /** Separable box blur of a Float32 plane, `passes` times (≈ gaussian). */
 function blur(src, w, h, radius, passes) {
-  let a = src;
+  // A copy: the passes swap buffers, and must never write into the source.
+  let a = src.slice();
   let b = new Float32Array(src.length);
   for (let p = 0; p < passes; p++) {
     for (let y = 0; y < h; y++) {

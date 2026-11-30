@@ -82,6 +82,13 @@ a jornada mostra **como foi atravessar**.
   (o leito continua sob a água). Perto dos lugares e das construções o terreno só é
   suavizado, sem escavação, e as construções, os lugares e as árvores são assentados de
   novo sobre o relevo novo.
+- **Atmosfera** (`src/components/map/mapAtmosphere.ts`): o que está longe da câmera se
+  apaga num azul-acinzentado claro (perspectiva aérea), mais nas terras baixas que nos picos.
+  A última faixa de terra e mar se dissolve no fundo escuro por uma borda irregular, em vez
+  do corte reto da maquete. Isso é feito trocando os trechos de névoa do three.js, então vale
+  para todos os materiais do atlas (a única cena three.js do site). A bruma dos vales
+  (`mapAmbient.ts`) vem de um mapa das depressões do relevo (512 × 364, calculado ao carregar),
+  com bancos que derivam devagar com o relógio; os leitos dos rios não contam como vale.
 - **Árvores com imagem** (`src/components/map/mapTrees.ts`, desenhadas em `MapScenery.tsx`):
   cada árvore é uma foto de lado que sempre encara a câmera (e se inclina para trás quando a
   câmera sobe), mais a copa vista de cima, que aparece só em vistas quase verticais. São

@@ -124,3 +124,13 @@ As árvores 3D low-poly viraram fotos. Cada árvore é um quad vertical com a vi
 - **Florestas grandes:** Floresta das Trevas, Fangorn e Lothlórien entraram em `src/data/mapScenery.ts`, com os contornos de `remodel-map.py`. As quatro florestas 3D do GLB ficam ocultas (`MapModel.tsx`, `BAKED_FORESTS`). Elas ainda ocupam ~1,4 MB do GLB; removê-las do pipeline é uma limpeza futura.
 - **Números (desktop 1280 × 720):** 14.191 latifoliadas e 6.572 coníferas (antes eram cerca de 10,6 mil procedurais, mais 1,8 mil no GLB). Visão geral: **246.176 triângulos e 104 chamadas** (antes: 502.613 e 128). Celular, Gondor: 158.256 triângulos. Console sem erros nas duas larguras; `npx tsc -b` e `npm run build` passaram.
 - **Pendente:** o código das árvores 3D (`sceneryGeometry` para broadleaf/conifer, `swayingTrees`) ficou sem uso e pode ser removido. A Etapa 3 pedia também a "massa de copa" no chão vista de longe: a textura de cobertura do GLB já pinta as florestas de verde-escuro, e as copas continuam visíveis na visão geral, então isso não foi feito.
+
+<a id="etapa-4"></a>
+
+## 30/11/2026 — Etapa 4 · Atmosfera (Claude)
+
+- **Perspectiva aérea e borda** (`src/components/map/mapAtmosphere.ts`): os trechos de névoa do three.js (`fog_*`) foram substituídos, e assim todos os materiais do atlas passam pelo mesmo ar. A névoa cresce de 0,5 a 1,7 × `fogNear` até um azul-acinzentado claro (força 0,45), menos nos picos. A última faixa de 0,45 unidade do mapa se dissolve no fundo (#050505) por uma borda irregular feita com ruído. A névoa escura antiga, que leva o fundo do mapa ao preto, continua.
+- **Bruma nos vales** (`mapAmbient.ts`, `mistMap` em `mapAtmosphere.ts`): ao carregar, um mapa de 512 × 364 mede quanto cada ponto está abaixo da terra em volta (raio de ~0,6 unidade, contra ~0,1 no próprio ponto), só em terras baixas. Os leitos dos rios contam como a superfície da água, para um canal escavado não virar "vale". No shader, a bruma é recortada em bancos que derivam com o relógio e entra antes do tone mapping (força máxima 0,32), no chão, na água, nas árvores e nas pedras.
+- **Bug corrigido:** a função de desfoque usada aqui, copiada de `build-tree-atlas.mjs`, devolvia o próprio array de entrada já sobrescrito pelas trocas de buffer. No mapa de vales isso zerava a cavidade. No atlas das árvores, a limpeza das bordas usava um alfa já desfocado. As duas foram corrigidas e o atlas foi regerado (556 KB e 176 KB).
+- **Custo:** nenhum triângulo a mais; um texture fetch e um pouco de ruído por pixel. Moria (desktop, 1280 × 720): 525.744 triângulos, 54 chamadas. Celular sem animação (a bruma fica parada, a névoa continua).
+- `npx tsc -b` e `npm run build` passaram; console sem erros numa aba limpa, desktop e 375 px, sem rolagem horizontal.

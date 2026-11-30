@@ -7,6 +7,8 @@ import { trackProgress } from './mapProgress';
 import { mapStore } from './mapStore';
 import { seaMaterial, terrainMaterial } from './mapTerrain';
 import { ambient, enhanceLand, withClouds } from './mapAmbient';
+// Also replaces three.js's fog chunks (haze, the dissolving edge): imported before anything compiles.
+import { mistMap } from './mapAtmosphere';
 import { useGroundLayers } from './mapGroundLayers';
 import { terrainLods, type TerrainLods } from './mapTerrainLod';
 
@@ -199,6 +201,13 @@ export const MapModel = forwardRef<Group, Props>(function MapModel({ onReady, de
     const heightAt = grid
       ? gridHeights(surfaces, grid, (v) => v.set((v.x - center.x) * scale, toAtlasY(v.y), (v.z - center.z) * scale))
       : null;
+    // Where the valley mist lies, measured once from the relief.
+    if (heightAt && !ambient.uniforms.uMistMap.value) {
+      const halfX = (size.x * scale) / 2;
+      const halfZ = (size.z * scale) / 2;
+      ambient.uniforms.uMistMap.value = mistMap(heightAt, halfX, halfZ);
+      ambient.uniforms.uMistHalf.value.set(halfX, halfZ);
+    }
 
     return {
       scale: [scale, scale * relief, scale] as Vec3,

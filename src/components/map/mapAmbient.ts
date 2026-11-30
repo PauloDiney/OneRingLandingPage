@@ -1,4 +1,4 @@
-import { Matrix4, type Material, type MeshStandardMaterial, type Texture } from 'three';
+import { Matrix4, Vector2, type Material, type MeshStandardMaterial, type Texture } from 'three';
 import type { GroundUniforms } from './mapGroundLayers';
 import terrainLayers from './terrainLayers.glsl?raw';
 
@@ -11,6 +11,8 @@ import terrainLayers from './terrainLayers.glsl?raw';
  * - Wind: the trees lean a little, each in its own rhythm.
  * - Water: its ripples slide slowly.
  * - Land: local biome textures near the camera, the baked cover at a distance.
+ * - Mist: a pale haze lies in the valleys and drifts with the clock. Where
+ *   it lies comes from a map of the relief's hollows (mapAtmosphere.ts).
  *
  * The clock only runs where the page asks for it (wide screens, motion
  * allowed); elsewhere it stays at zero and the same shaders draw a still
@@ -21,6 +23,10 @@ export const ambient = {
     uTime: { value: 0 },
     uWorldToAtlas: { value: new Matrix4() },
     uLandNormalScale: { value: 0.4 },
+    /** How deep in a hollow each point of the map lies (0–1), in atlas space. Null until measured. */
+    uMistMap: { value: null as Texture | null },
+    /** Half extents of the map the mist map covers. */
+    uMistHalf: { value: new Vector2(5, 3.55) },
   },
 };
 
@@ -58,8 +64,23 @@ float ambCloud(vec2 p) {
 /** Declarations every patched fragment shader needs. */
 const FRAGMENT_HEAD = /* glsl */ `
 uniform float uTime;
+uniform sampler2D uMistMap;
+uniform vec2 uMistHalf;
 varying vec3 vAmbWorld;
 ${NOISE}
+/* Valley mist over a point: the hollow's depth, broken into drifting banks. */
+float ambMist(vec3 p) {
+  float hollow = texture2D(uMistMap, p.xz / (2.0 * uMistHalf) + 0.5).r;
+  float banks = ambFbm(p.xz * 2.6 + vec2(0.012, 0.007) * uTime);
+  // Thicker low down; thins out over the first slopes.
+  return hollow * smoothstep(0.32, 0.72, banks) * (1.0 - smoothstep(0.06, 0.18, p.y));
+}
+`;
+
+/** Mist laid over the lit colour, before tone mapping (so it glows a little, like haze in sun). */
+const MIST_FRAGMENT = /* glsl */ `
+gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.62, 0.66, 0.7), 0.32 * ambMist(vAmbWorld));
+#include <tonemapping_fragment>
 `;
 
 const VERTEX_HEAD = /* glsl */ `
@@ -82,8 +103,10 @@ type Shader = Parameters<NonNullable<Material['onBeforeCompile']>>[0];
 /** Gives a shader the shared clock, the world position and the cloud noise (mapTrees.ts uses it too). */
 export function attach(shader: Shader) {
   shader.uniforms.uTime = ambient.uniforms.uTime;
+  shader.uniforms.uMistMap = ambient.uniforms.uMistMap;
+  shader.uniforms.uMistHalf = ambient.uniforms.uMistHalf;
   shader.vertexShader = VERTEX_HEAD + shader.vertexShader.replace('#include <project_vertex>', VERTEX_WORLD);
-  shader.fragmentShader = FRAGMENT_HEAD + shader.fragmentShader;
+  shader.fragmentShader = FRAGMENT_HEAD + shader.fragmentShader.replace('#include <tonemapping_fragment>', MIST_FRAGMENT);
 }
 
 /** Cloud shadows only (water, woods, rocks). */
