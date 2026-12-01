@@ -2,7 +2,7 @@
 
 A página **Personagens** é o glossário de quem é quem: um retrato, o nome em português e em inglês, o povo, a Era e um resumo de cada personagem. Ela mora no novo menu **Compêndio** da navbar (veja o fim deste documento).
 
-Este documento traz **29 retratos**, cada um com a descrição que os livros dão e o prompt para a IA.
+Este documento traz **30 retratos**, cada um com a descrição que os livros dão e o prompt para a IA.
 
 ## Como gerar
 
@@ -169,7 +169,14 @@ Este documento traz **29 retratos**, cada um com a descrição que os livros dã
 
 > A tall wraith in black robes and a black hood, no visible face, only a pale crown hovering above emptiness where a head should be, two faint cold points of light for eyes, a long sword, a dark wind around him, dread and cold
 
-## As Eras antigas (O Silmarillion)
+### Sauron, o Senhor do Escuro (Sauron)
+
+- **Arquivo:** `sauron.png`
+- **Nos livros:** na Terceira Era, Sauron não aparece em corpo. Frodo o vê no Espelho de Galadriel como um Olho sem pálpebra, cercado de fogo, amarelo como o de um gato, com a pupila em fenda abrindo para o nada. Do alto de Barad-dûr, ele vigia a Terra-média. Nada de armadura nem de torre com chifres: essas são imagens dos filmes.
+
+> A single vast lidless eye wreathed in flame, floating in deep darkness, the iris glazed and yellow like a cat's, the black slit of its pupil opening onto an empty void, a faint dark fortress of iron and stone far below in the gloom, smoke and a red glow, watchful and menacing, mythic and abstract, the eye centered in the upper third of the frame, no tower horns, no armour, not resembling any film
+
+
 
 ### Fëanor
 

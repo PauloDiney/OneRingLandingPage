@@ -32,6 +32,7 @@ export type CharacterId =
   | 'thorin'
   | 'smaug'
   | 'witch-king'
+  | 'sauron'
   | 'feanor'
   | 'luthien'
   | 'beren'
@@ -99,6 +100,7 @@ const EYES: Record<CharacterId, [number, number]> = {
   treebeard: [55, 22],
   turin: [55, 22],
   'witch-king': [70, 16],
+  sauron: [50, 20],
 };
 
 const character = (id: CharacterId, era: EraId, people: PeopleId, focus?: string): Character => ({
@@ -115,6 +117,7 @@ export const CHARACTERS: Character[] = [
   character('gandalf', 'third', 'ainur'),
   character('gandalf-white', 'third', 'ainur'),
   character('frodo', 'third', 'hobbits'),
+  character('sauron', 'third', 'ainur'),
   character('sam', 'third', 'hobbits'),
   character('bilbo', 'third', 'hobbits'),
   character('aragorn', 'third', 'men'),

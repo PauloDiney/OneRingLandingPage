@@ -29,6 +29,15 @@ export const charactersEn: CharactersText = {
     people: 'Hobbit',
     home: 'Bag End, in the Shire',
   },
+  sauron: {
+    name: 'Sauron',
+    epithet: 'the Dark Lord',
+    role: 'The Lord of the Rings, who forged the One Ring.',
+    summary:
+      'A Maia who served Morgoth and, after his master’s fall, sought to rule Middle-earth alone. He forged the One Ring in Mount Doom and poured much of his own power into it; when Isildur took it, Sauron lost his shape, but did not die. In the Third Age he returns to Mordor, raises Barad-dûr again and, from there, as a lidless Eye that watches everything, searches for the Ring to win back what he lost.',
+    people: 'Maia, one of the Ainur',
+    home: 'Barad-dûr, in Mordor',
+  },
   sam: {
     name: 'Samwise Gamgee',
     epithet: 'the Brave',

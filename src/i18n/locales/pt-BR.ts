@@ -649,13 +649,13 @@ export const ptBR: Messages = {
   charactersPage: {
     meta: {
       title: 'Personagens — Terra-média',
-      description: 'Quem é quem no legendário de Tolkien: vinte e nove personagens, da história que todo mundo conhece às lendas por trás dela.',
+      description: 'Quem é quem no legendário de Tolkien: trinta personagens, da história que todo mundo conhece às lendas por trás dela.',
     },
     skip: 'Pular para os personagens',
     kicker: 'Compêndio',
     titleA: 'Quem é',
     titleB: 'quem',
-    lead: 'Vinte e nove rostos do legendário, da história que todo mundo conhece às lendas por trás dela.',
+    lead: 'Trinta rostos do legendário, da história que todo mundo conhece às lendas por trás dela.',
     count: '{count} personagens',
     countOne: '1 personagem',
     ages: '{count} Eras',

@@ -16,7 +16,7 @@ type Props = {
 const ROWS: CharacterId[][] = [
   ['gandalf', 'arwen', 'gimli', 'smaug', 'faramir', 'luthien', 'saruman', 'beren'],
   ['frodo', 'galadriel', 'boromir', 'treebeard', 'elrond', 'turin', 'morgoth'],
-  ['aragorn', 'gollum', 'eowyn', 'thorin', 'legolas', 'feanor', 'annatar'],
+  ['aragorn', 'gollum', 'eowyn', 'sauron', 'thorin', 'legolas', 'feanor', 'annatar'],
   ['sam', 'witch-king', 'bilbo', 'earendil', 'theoden', 'isildur', 'gandalf-white'],
 ];
 

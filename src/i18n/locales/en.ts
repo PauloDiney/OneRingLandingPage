@@ -643,13 +643,13 @@ export const en = {
   charactersPage: {
     meta: {
       title: 'Characters — Middle-earth',
-      description: 'Who is who in Tolkien’s legendarium: twenty-nine characters, from the story everyone knows back to the legends behind it.',
+      description: 'Who is who in Tolkien’s legendarium: thirty characters, from the story everyone knows back to the legends behind it.',
     },
     skip: 'Skip to the characters',
     kicker: 'Compendium',
     titleA: 'Who is',
     titleB: 'who',
-    lead: 'Twenty-nine faces of the legendarium, from the story everyone knows back to the legends behind it.',
+    lead: 'Thirty faces of the legendarium, from the story everyone knows back to the legends behind it.',
     count: '{count} characters',
     countOne: '1 character',
     ages: '{count} ages',

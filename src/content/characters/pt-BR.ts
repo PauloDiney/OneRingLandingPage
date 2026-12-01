@@ -34,6 +34,15 @@ export const charactersPtBR: CharactersText = {
     people: 'Hobbit',
     home: 'Bolsão, no Condado',
   },
+  sauron: {
+    name: 'Sauron',
+    epithet: 'o Senhor do Escuro',
+    role: 'O Senhor dos Anéis, que forjou o Um Anel.',
+    summary:
+      'Um Maia que serviu a Morgoth e, depois da queda do mestre, quis dominar a Terra-média sozinho. Forjou o Um Anel na Montanha da Perdição e pôs nele boa parte do próprio poder; quando Isildur o tomou, Sauron perdeu a forma, mas não morreu. Na Terceira Era volta a Mordor, ergue de novo Barad-dûr e, de lá, como um Olho sem pálpebra que tudo vigia, procura o Anel para recuperar o que perdeu.',
+    people: 'Maia, um dos Ainur',
+    home: 'Barad-dûr, em Mordor',
+  },
   sam: {
     name: 'Samwise Gamgi',
     original: 'Samwise Gamgee',
