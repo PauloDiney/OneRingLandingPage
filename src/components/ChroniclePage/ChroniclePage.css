@@ -6,7 +6,6 @@
 
 .cr {
   position: relative;
-  z-index: 1;
   color: var(--c-bone);
 }
 
@@ -15,7 +14,8 @@
   --light: #a9bde0;
   position: fixed;
   inset: 0;
-  z-index: 0;
+  /* Under the page, but in the same stacking context: the relics blend with it. */
+  z-index: -1;
   pointer-events: none;
   opacity: 0;
   background:
@@ -381,7 +381,13 @@
   place-items: center;
   width: 100%;
   height: 100%;
-  will-change: transform;
+  /*
+   * The relics are shot on black: lighten lets the page's own dark and the
+   * age's light show through. It sits here, not on the image, because the
+   * float's turn makes it a group of its own; nothing above it may (the
+   * frame's reveal clears its transform when done).
+   */
+  mix-blend-mode: lighten;
 }
 
 .cr-relic__float picture {
@@ -390,12 +396,15 @@
   height: 100%;
 }
 
-/* The relics are shot on black: lighten lets the page's own dark show through. */
 .cr-relic__img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  mix-blend-mode: lighten;
+  /* Some shots run to the frame (the mud under the Ring): fade every edge into the dark. */
+  mask-image:
+    linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent),
+    linear-gradient(180deg, transparent, #000 9%, #000 88%, transparent);
+  mask-composite: intersect;
 }
 
 .cr-relic__mark {

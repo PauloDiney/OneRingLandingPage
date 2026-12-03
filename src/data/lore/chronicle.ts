@@ -1,6 +1,6 @@
-import images from "virtual:chronicle-images";
-import type { EraId } from "./eras";
-import type { CharacterId } from "./characters";
+import images from 'virtual:chronicle-images';
+import type { EraId } from './eras';
+import type { CharacterId } from './characters';
 
 /*
  * A Crônica: the ages and the dates that matter. This file holds the
@@ -14,73 +14,73 @@ import type { CharacterId } from "./characters";
  */
 
 /** How much an entry matters to someone meeting the story: the "essential only" switch keeps the first. */
-export type Layer = "essential" | "important" | "deeper";
+export type Layer = 'essential' | 'important' | 'deeper';
 
 /** The Third Age is too long for one list: it is told in three blocks. Labels in the content. */
-export type ThirdBlock = "decline" | "shadow" | "war";
+export type ThirdBlock = 'decline' | 'shadow' | 'war';
 
 export type ChronicleEntryId =
   // The Elder Days
-  | "music"
-  | "lamps"
-  | "trees"
-  | "awakening"
-  | "great-journey"
-  | "silmarils"
-  | "darkening"
-  | "kinslaying"
-  | "feanor-falls"
-  | "sun"
+  | 'music'
+  | 'lamps'
+  | 'trees'
+  | 'awakening'
+  | 'great-journey'
+  | 'silmarils'
+  | 'darkening'
+  | 'kinslaying'
+  | 'feanor-falls'
+  | 'sun'
   // The First Age
-  | "siege"
-  | "hidden-cities"
-  | "edain"
-  | "bragollach"
-  | "silmaril-won"
-  | "nirnaeth"
-  | "nargothrond"
-  | "doriath"
-  | "gondolin"
-  | "sirion"
-  | "wrath"
-  | "first-ends"
+  | 'siege'
+  | 'hidden-cities'
+  | 'edain'
+  | 'bragollach'
+  | 'silmaril-won'
+  | 'nirnaeth'
+  | 'nargothrond'
+  | 'doriath'
+  | 'gondolin'
+  | 'sirion'
+  | 'wrath'
+  | 'first-ends'
   // The Second Age
-  | "numenor"
-  | "eregion"
-  | "annatar"
-  | "rings"
-  | "eregion-falls"
-  | "pharazon"
-  | "downfall"
-  | "realms"
-  | "alliance"
-  | "second-ends"
+  | 'numenor'
+  | 'eregion'
+  | 'annatar'
+  | 'rings'
+  | 'eregion-falls'
+  | 'pharazon'
+  | 'downfall'
+  | 'realms'
+  | 'alliance'
+  | 'second-ends'
   // The Third Age
-  | "gladden"
-  | "arnor-divided"
-  | "istari"
-  | "dol-guldur"
-  | "angmar"
-  | "kin-strife"
-  | "shire"
-  | "plague"
-  | "fornost"
-  | "balrog"
-  | "morgul"
-  | "stewards"
-  | "smeagol"
-  | "rohan"
-  | "long-winter"
-  | "erebor"
-  | "azanulbizar"
-  | "hobbit"
-  | "sauron-returns"
-  | "party"
-  | "war"
-  | "departure"
+  | 'gladden'
+  | 'arnor-divided'
+  | 'istari'
+  | 'dol-guldur'
+  | 'angmar'
+  | 'kin-strife'
+  | 'shire'
+  | 'plague'
+  | 'fornost'
+  | 'balrog'
+  | 'morgul'
+  | 'stewards'
+  | 'smeagol'
+  | 'rohan'
+  | 'long-winter'
+  | 'erebor'
+  | 'azanulbizar'
+  | 'hobbit'
+  | 'sauron-returns'
+  | 'party'
+  | 'war'
+  | 'departure'
   // The Fourth Age
-  | "sam-sails"
-  | "elessar";
+  | 'sam-sails'
+  | 'elessar';
 
 export type ChronicleEntry = {
   id: ChronicleEntryId;
@@ -102,7 +102,7 @@ const entry = (
   id: ChronicleEntryId,
   era: EraId,
   layer: Layer,
-  rest: Omit<ChronicleEntry, "id" | "era" | "layer"> = {},
+  rest: Omit<ChronicleEntry, 'id' | 'era' | 'layer'> = {},
 ): ChronicleEntry => ({
   id,
   era,
@@ -112,164 +112,158 @@ const entry = (
 
 export const CHRONICLE: ChronicleEntry[] = [
   // The Elder Days: before the Sun, counted in years of the Valar.
-  entry("music", "elder", "essential", { people: ["morgoth"] }),
-  entry("lamps", "elder", "essential", { people: ["morgoth"] }),
-  entry("trees", "elder", "essential"),
-  entry("awakening", "elder", "essential"),
-  entry("great-journey", "elder", "important"),
-  entry("silmarils", "elder", "essential", { people: ["feanor"] }),
-  entry("darkening", "elder", "essential", { people: ["morgoth", "feanor"] }),
-  entry("kinslaying", "elder", "essential", { people: ["feanor"] }),
-  entry("feanor-falls", "elder", "important", { people: ["feanor"] }),
-  entry("sun", "elder", "essential"),
+  entry('music', 'elder', 'essential', { people: ['morgoth'] }),
+  entry('lamps', 'elder', 'essential', { people: ['morgoth'] }),
+  entry('trees', 'elder', 'essential'),
+  entry('awakening', 'elder', 'essential'),
+  entry('great-journey', 'elder', 'important'),
+  entry('silmarils', 'elder', 'essential', { people: ['feanor'] }),
+  entry('darkening', 'elder', 'essential', { people: ['morgoth', 'feanor'] }),
+  entry('kinslaying', 'elder', 'essential', { people: ['feanor'] }),
+  entry('feanor-falls', 'elder', 'important', { people: ['feanor'] }),
+  entry('sun', 'elder', 'essential'),
 
   // The First Age: the wars of Beleriand, about 590 years of the Sun.
-  entry("siege", "first", "important", { year: 60 }),
-  entry("hidden-cities", "first", "important", { year: 102 }),
-  entry("edain", "first", "important", { year: 305 }),
-  entry("bragollach", "first", "essential", { year: 455, people: ["morgoth"] }),
-  entry("silmaril-won", "first", "essential", {
+  entry('siege', 'first', 'important', { year: 60 }),
+  entry('hidden-cities', 'first', 'important', { year: 102 }),
+  entry('edain', 'first', 'important', { year: 305 }),
+  entry('bragollach', 'first', 'essential', { year: 455, people: ['morgoth'] }),
+  entry('silmaril-won', 'first', 'essential', {
     year: 465,
-    people: ["beren", "luthien"],
+    people: ['beren', 'luthien'],
   }),
-  entry("nirnaeth", "first", "essential", { year: 472 }),
-  entry("nargothrond", "first", "deeper", { year: 495, people: ["turin"] }),
-  entry("doriath", "first", "important", { year: 501, people: ["turin"] }),
-  entry("gondolin", "first", "essential", { year: 510, people: ["earendil"] }),
-  entry("sirion", "first", "deeper", { year: 538, people: ["earendil"] }),
-  entry("wrath", "first", "essential", { year: 545, people: ["earendil"] }),
-  entry("first-ends", "first", "essential", { year: 590, people: ["morgoth"] }),
+  entry('nirnaeth', 'first', 'essential', { year: 472 }),
+  entry('nargothrond', 'first', 'deeper', { year: 495, people: ['turin'] }),
+  entry('doriath', 'first', 'important', { year: 501, people: ['turin'] }),
+  entry('gondolin', 'first', 'essential', { year: 510, people: ['earendil'] }),
+  entry('sirion', 'first', 'deeper', { year: 538, people: ['earendil'] }),
+  entry('wrath', 'first', 'essential', { year: 545, people: ['earendil'] }),
+  entry('first-ends', 'first', 'essential', { year: 590, people: ['morgoth'] }),
 
   // The Second Age: Númenor, and the Rings.
-  entry("numenor", "second", "essential", { year: 32 }),
-  entry("eregion", "second", "important", { year: 750 }),
-  entry("annatar", "second", "essential", { year: 1200, people: ["annatar"] }),
-  entry("rings", "second", "essential", { year: 1500, people: ["annatar"] }),
-  entry("eregion-falls", "second", "essential", {
+  entry('numenor', 'second', 'essential', { year: 32 }),
+  entry('eregion', 'second', 'important', { year: 750 }),
+  entry('annatar', 'second', 'essential', { year: 1200, people: ['annatar'] }),
+  entry('rings', 'second', 'essential', { year: 1500, people: ['annatar'] }),
+  entry('eregion-falls', 'second', 'essential', {
     year: 1697,
-    people: ["elrond"],
+    people: ['elrond'],
   }),
-  entry("pharazon", "second", "essential", { year: 3255, people: ["sauron"] }),
-  entry("downfall", "second", "essential", { year: 3319 }),
-  entry("realms", "second", "essential", { year: 3320, people: ["isildur"] }),
-  entry("alliance", "second", "important", {
+  entry('pharazon', 'second', 'essential', { year: 3255, people: ['sauron'] }),
+  entry('downfall', 'second', 'essential', { year: 3319 }),
+  entry('realms', 'second', 'essential', { year: 3320, people: ['isildur'] }),
+  entry('alliance', 'second', 'important', {
     year: 3430,
-    people: ["elrond", "isildur"],
+    people: ['elrond', 'isildur'],
   }),
-  entry("second-ends", "second", "essential", {
+  entry('second-ends', 'second', 'essential', {
     year: 3441,
-    people: ["isildur", "sauron"],
+    people: ['isildur', 'sauron'],
   }),
 
   // The Third Age, in three blocks: the long decline...
-  entry("gladden", "third", "essential", {
-    block: "decline",
+  entry('gladden', 'third', 'essential', {
+    block: 'decline',
     year: 2,
-    people: ["isildur"],
+    people: ['isildur'],
   }),
-  entry("arnor-divided", "third", "important", { block: "decline", year: 861 }),
-  entry("istari", "third", "essential", {
-    block: "decline",
+  entry('arnor-divided', 'third', 'important', { block: 'decline', year: 861 }),
+  entry('istari', 'third', 'essential', {
+    block: 'decline',
     year: 1000,
-    people: ["gandalf", "saruman"],
+    people: ['gandalf', 'saruman'],
   }),
-  entry("dol-guldur", "third", "important", { block: "decline", year: 1050 }),
-  entry("angmar", "third", "important", {
-    block: "decline",
+  entry('dol-guldur', 'third', 'important', { block: 'decline', year: 1050 }),
+  entry('angmar', 'third', 'important', {
+    block: 'decline',
     year: 1409,
-    people: ["witch-king"],
+    people: ['witch-king'],
   }),
-  entry("kin-strife", "third", "deeper", { block: "decline", year: 1432 }),
-  entry("shire", "third", "essential", { block: "decline", year: 1601 }),
-  entry("plague", "third", "deeper", { block: "decline", year: 1636 }),
-  entry("fornost", "third", "important", {
-    block: "decline",
+  entry('kin-strife', 'third', 'deeper', { block: 'decline', year: 1432 }),
+  entry('shire', 'third', 'essential', { block: 'decline', year: 1601 }),
+  entry('plague', 'third', 'deeper', { block: 'decline', year: 1636 }),
+  entry('fornost', 'third', 'important', {
+    block: 'decline',
     year: 1974,
-    people: ["witch-king"],
+    people: ['witch-king'],
   }),
-  entry("balrog", "third", "essential", { block: "decline", year: 1980 }),
-  entry("morgul", "third", "important", {
-    block: "decline",
+  entry('balrog', 'third', 'essential', { block: 'decline', year: 1980 }),
+  entry('morgul', 'third', 'important', {
+    block: 'decline',
     year: 2002,
-    people: ["witch-king"],
+    people: ['witch-king'],
   }),
-  entry("stewards", "third", "essential", { block: "decline", year: 2050 }),
+  entry('stewards', 'third', 'essential', { block: 'decline', year: 2050 }),
   // ...the Shadow wakes...
-  entry("smeagol", "third", "essential", {
-    block: "shadow",
+  entry('smeagol', 'third', 'essential', {
+    block: 'shadow',
     year: 2463,
-    people: ["gollum"],
+    people: ['gollum'],
   }),
-  entry("rohan", "third", "important", { block: "shadow", year: 2510 }),
-  entry("long-winter", "third", "deeper", { block: "shadow", year: 2758 }),
-  entry("erebor", "third", "essential", {
-    block: "shadow",
+  entry('rohan', 'third', 'important', { block: 'shadow', year: 2510 }),
+  entry('long-winter', 'third', 'deeper', { block: 'shadow', year: 2758 }),
+  entry('erebor', 'third', 'essential', {
+    block: 'shadow',
     year: 2770,
-    people: ["smaug", "thorin"],
+    people: ['smaug', 'thorin'],
   }),
-  entry("azanulbizar", "third", "deeper", {
-    block: "shadow",
+  entry('azanulbizar', 'third', 'deeper', {
+    block: 'shadow',
     year: 2799,
-    people: ["thorin"],
+    people: ['thorin'],
   }),
-  entry("hobbit", "third", "essential", {
-    block: "shadow",
+  entry('hobbit', 'third', 'essential', {
+    block: 'shadow',
     year: 2941,
-    people: ["bilbo", "thorin", "smaug"],
+    people: ['bilbo', 'thorin', 'smaug'],
   }),
-  entry("sauron-returns", "third", "important", {
-    block: "shadow",
+  entry('sauron-returns', 'third', 'important', {
+    block: 'shadow',
     year: 2951,
-    people: ["sauron"],
+    people: ['sauron'],
   }),
   // ...and the War of the Ring.
-  entry("party", "third", "essential", {
-    block: "war",
+  entry('party', 'third', 'essential', {
+    block: 'war',
     year: 3001,
-    people: ["bilbo", "frodo"],
+    people: ['bilbo', 'frodo'],
   }),
-  entry("war", "third", "essential", {
-    block: "war",
+  entry('war', 'third', 'essential', {
+    block: 'war',
     year: 3018,
-    people: ["frodo", "sam", "aragorn", "gandalf-white"],
+    people: ['frodo', 'sam', 'aragorn', 'gandalf-white'],
   }),
-  entry("departure", "third", "essential", {
-    block: "war",
+  entry('departure', 'third', 'essential', {
+    block: 'war',
     year: 3021,
-    people: ["frodo", "bilbo", "elrond", "galadriel"],
+    people: ['frodo', 'bilbo', 'elrond', 'galadriel'],
   }),
 
   // The Fourth Age: the Dominion of Men.
-  entry("sam-sails", "fourth", "important", { year: 61, people: ["sam"] }),
-  entry("elessar", "fourth", "essential", {
+  entry('sam-sails', 'fourth', 'important', { year: 61, people: ['sam'] }),
+  entry('elessar', 'fourth', 'essential', {
     year: 120,
-    people: ["aragorn", "arwen", "legolas", "gimli"],
+    people: ['aragorn', 'arwen', 'legolas', 'gimli'],
   }),
 ];
 
-export const CHRONICLE_BLOCKS: ThirdBlock[] = ["decline", "shadow", "war"];
+export const CHRONICLE_BLOCKS: ThirdBlock[] = ['decline', 'shadow', 'war'];
 
 /** The ages the Chronicle tells, in order. */
-export const CHRONICLE_ERAS: EraId[] = [
-  "elder",
-  "first",
-  "second",
-  "third",
-  "fourth",
-];
+export const CHRONICLE_ERAS: EraId[] = ['elder', 'first', 'second', 'third', 'fourth'];
 
 /** The light of each age: the page takes it on as the age comes up. */
 export const ERA_LIGHT: Record<EraId, string> = {
   // Starlight, before the Sun.
-  elder: "#a9bde0",
+  elder: '#a9bde0',
   // The Silmarils' white gold.
-  first: "#ecd9a0",
+  first: '#ecd9a0',
   // The sea around Númenor.
-  second: "#5f93b8",
+  second: '#5f93b8',
   // An ember: the Shadow growing.
-  third: "#c8622f",
+  third: '#c8622f',
   // A green morning.
-  fourth: "#9fc08a",
+  fourth: '#9fc08a',
 };
 
 /*
@@ -293,8 +287,7 @@ const RULER_TOTAL = CHRONICLE_ERAS.reduce((sum, id) => sum + ERA_SPAN[id], 0);
 export const rulerSegment = (era: EraId) => {
   let start = 0;
   for (const id of CHRONICLE_ERAS) {
-    if (id === era)
-      return { start: start / RULER_TOTAL, size: ERA_SPAN[id] / RULER_TOTAL };
+    if (id === era) return { start: start / RULER_TOTAL, size: ERA_SPAN[id] / RULER_TOTAL };
     start += ERA_SPAN[id];
   }
   return { start: 0, size: 0 };
@@ -313,11 +306,7 @@ export const rulerPosition = (e: ChronicleEntry) => {
 export type ChronicleImage = { src: string; small: string };
 
 /** The Red Book (`hero`) and one relic per age, once their files are in public/images/Chronicle. */
-export const chronicleImage = (
-  id: "hero" | EraId,
-): ChronicleImage | undefined => images[id];
+export const chronicleImage = (id: 'hero' | EraId): ChronicleImage | undefined => images[id];
 
 export const CHRONICLE_TOTAL = CHRONICLE.length;
-export const ESSENTIAL_TOTAL = CHRONICLE.filter(
-  (c) => c.layer === "essential",
-).length;
+export const ESSENTIAL_TOTAL = CHRONICLE.filter((c) => c.layer === 'essential').length;

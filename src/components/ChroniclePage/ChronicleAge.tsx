@@ -1,15 +1,10 @@
-import type { CSSProperties } from "react";
-import { T, Text } from "../../i18n";
-import { ERAS, type EraId } from "../../data/lore/eras";
-import { CHARACTERS_LINK } from "../../data/sections";
-import {
-  CHRONICLE_BLOCKS,
-  ERA_LIGHT,
-  chronicleImage,
-  type ChronicleEntry,
-} from "../../data/lore/chronicle";
-import type { ChronicleText } from "../../content/chronicle";
-import type { CharactersText } from "../../content/characters";
+import type { CSSProperties } from 'react';
+import { T, Text } from '../../i18n';
+import { ERAS, type EraId } from '../../data/lore/eras';
+import { CHARACTERS_LINK } from '../../data/sections';
+import { CHRONICLE_BLOCKS, ERA_LIGHT, chronicleImage, type ChronicleEntry } from '../../data/lore/chronicle';
+import type { ChronicleText } from '../../content/chronicle';
+import type { CharactersText } from '../../content/characters';
 
 type Props = {
   era: EraId;
@@ -29,7 +24,7 @@ export function ChronicleAge({ era, entries, text, names }: Props) {
   const age = text.eras[era];
 
   const groups =
-    era === "third"
+    era === 'third'
       ? CHRONICLE_BLOCKS.map((block) => ({
           block,
           items: entries.filter((e) => e.block === block),
@@ -43,23 +38,17 @@ export function ChronicleAge({ era, entries, text, names }: Props) {
       data-era={era}
       data-tone="dark"
       aria-labelledby={`cr-age-${era}`}
-      style={{ "--light": ERA_LIGHT[era] } as CSSProperties}
+      style={{ '--light': ERA_LIGHT[era] } as CSSProperties}
     >
       <header className="cr-age__head">
         <figure className="cr-relic">
-          <div className={`cr-relic__frame${relic ? "" : " is-empty"}`}>
+          <div className={`cr-relic__frame${relic ? '' : ' is-empty'}`}>
             <span className="cr-relic__glow" aria-hidden="true" />
             <span className="cr-relic__float">
               {relic ? (
                 <picture>
                   <source media="(max-width: 899px)" srcSet={relic.small} />
-                  <img
-                    className="cr-relic__img"
-                    src={relic.src}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  <img className="cr-relic__img" src={relic.src} alt="" loading="lazy" decoding="async" />
                 </picture>
               ) : (
                 <span className="cr-relic__mark t-num" aria-hidden="true">
@@ -117,13 +106,7 @@ export function ChronicleAge({ era, entries, text, names }: Props) {
             {items.map((e) => {
               const line = text.entries[e.id];
               return (
-                <li
-                  key={e.id}
-                  id={`ano-${e.id}`}
-                  className="cr-entry"
-                  data-entry={e.id}
-                  data-layer={e.layer}
-                >
+                <li key={e.id} id={`ano-${e.id}`} className="cr-entry" data-entry={e.id} data-layer={e.layer}>
                   <p className="cr-entry__date t-mono">
                     <Text>{line.date}</Text>
                   </p>
@@ -139,11 +122,7 @@ export function ChronicleAge({ era, entries, text, names }: Props) {
                         <T k={`chroniclePage.layers.${e.layer}`} />
                       </span>
                       {e.people?.map((id) => (
-                        <a
-                          key={id}
-                          className="cr-entry__who t-label"
-                          href={`${CHARACTERS_LINK.href}#${id}`}
-                        >
+                        <a key={id} className="cr-entry__who t-label" href={`${CHARACTERS_LINK.href}#${id}`}>
                           <Text>{names[id].name}</Text>
                           <span aria-hidden="true"> ↗</span>
                         </a>

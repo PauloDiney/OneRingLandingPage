@@ -1,7 +1,7 @@
-import type { CSSProperties } from "react";
-import { useLanguage } from "../../hooks/useLanguage";
-import { T } from "../../i18n";
-import { ERAS } from "../../data/lore/eras";
+import type { CSSProperties } from 'react';
+import { useLanguage } from '../../hooks/useLanguage';
+import { T } from '../../i18n';
+import { ERAS } from '../../data/lore/eras';
 import {
   CHRONICLE,
   CHRONICLE_ERAS,
@@ -10,7 +10,7 @@ import {
   ESSENTIAL_TOTAL,
   rulerPosition,
   rulerSegment,
-} from "../../data/lore/chronicle";
+} from '../../data/lore/chronicle';
 
 type Props = {
   essentialOnly: boolean;
@@ -23,20 +23,11 @@ type Props = {
  * the Sun, with a tick for every entry. Under it, the two ways of counting
  * time, and the switch between the essential and everything.
  */
-export function ChronicleTimeline({
-  essentialOnly,
-  onEssentialOnly,
-  onGo,
-}: Props) {
+export function ChronicleTimeline({ essentialOnly, onEssentialOnly, onGo }: Props) {
   const { t } = useLanguage();
 
   return (
-    <section
-      id="linha-do-tempo"
-      className="cr-line"
-      data-tone="dark"
-      aria-labelledby="chronicle-line-title"
-    >
+    <section id="linha-do-tempo" className="cr-line" data-tone="dark" aria-labelledby="chronicle-line-title">
       <header className="cr-line__head">
         <p className="cr-line__kicker t-label">
           <T k="chroniclePage.ruler.kicker" />
@@ -49,28 +40,21 @@ export function ChronicleTimeline({
         </p>
       </header>
 
-      <ol className="cr-scale" aria-label={t("chroniclePage.ruler.label")}>
+      <ol className="cr-scale" aria-label={t('chroniclePage.ruler.label')}>
         {CHRONICLE_ERAS.map((id) => {
           const era = ERAS.find((e) => e.id === id)!;
           const { start, size } = rulerSegment(id);
           const entries = CHRONICLE.filter((c) => c.era === id);
           return (
-            <li
-              key={id}
-              className="cr-scale__age"
-              data-era={id}
-              style={
-                { "--size": size, "--light": ERA_LIGHT[id] } as CSSProperties
-              }
-            >
+            <li key={id} className="cr-scale__age" data-era={id} style={{ '--size': size, '--light': ERA_LIGHT[id] } as CSSProperties}>
               <button
                 type="button"
                 className="cr-scale__go"
                 onClick={() => onGo(id)}
-                aria-label={t("chroniclePage.ruler.go", {
+                aria-label={t('chroniclePage.ruler.go', {
                   era: t(`lore.eras.${id}`),
                 })}
-                data-cursor={t("cursor.explore")}
+                data-cursor={t('cursor.explore')}
               >
                 <span className="cr-scale__bar" aria-hidden="true">
                   {entries.map((e) => (
@@ -80,7 +64,7 @@ export function ChronicleTimeline({
                       data-layer={e.layer}
                       style={
                         {
-                          "--x": (rulerPosition(e) - start) / size,
+                          '--x': (rulerPosition(e) - start) / size,
                         } as CSSProperties
                       }
                     />
@@ -127,11 +111,7 @@ export function ChronicleTimeline({
         </p>
       </aside>
 
-      <EssentialSwitch
-        essentialOnly={essentialOnly}
-        onEssentialOnly={onEssentialOnly}
-        className="cr-line__switch"
-      />
+      <EssentialSwitch essentialOnly={essentialOnly} onEssentialOnly={onEssentialOnly} className="cr-line__switch" />
     </section>
   );
 }
@@ -144,44 +124,25 @@ type SwitchProps = {
 };
 
 /** "Essential only" or "everything": a two-way switch, used here and on the rail. */
-export function EssentialSwitch({
-  essentialOnly,
-  onEssentialOnly,
-  className = "",
-  compact = false,
-}: SwitchProps) {
+export function EssentialSwitch({ essentialOnly, onEssentialOnly, className = '', compact = false }: SwitchProps) {
   const { t } = useLanguage();
   const shown = essentialOnly ? ESSENTIAL_TOTAL : CHRONICLE_TOTAL;
   return (
-    <div
-      className={`cr-switch ${className}`}
-      role="group"
-      aria-label={t("chroniclePage.filter.label")}
-    >
+    <div className={`cr-switch ${className}`} role="group" aria-label={t('chroniclePage.filter.label')}>
       {!compact && (
         <span className="cr-switch__label t-label">
           <T k="chroniclePage.filter.label" />
         </span>
       )}
-      <button
-        type="button"
-        className="cr-switch__opt t-label"
-        aria-pressed={essentialOnly}
-        onClick={() => onEssentialOnly(true)}
-      >
+      <button type="button" className="cr-switch__opt t-label" aria-pressed={essentialOnly} onClick={() => onEssentialOnly(true)}>
         <T k="chroniclePage.filter.essential" />
       </button>
-      <button
-        type="button"
-        className="cr-switch__opt t-label"
-        aria-pressed={!essentialOnly}
-        onClick={() => onEssentialOnly(false)}
-      >
+      <button type="button" className="cr-switch__opt t-label" aria-pressed={!essentialOnly} onClick={() => onEssentialOnly(false)}>
         <T k="chroniclePage.filter.all" />
       </button>
       {!compact && (
         <span className="cr-switch__count t-mono" aria-live="polite">
-          {t("chroniclePage.filter.showing", {
+          {t('chroniclePage.filter.showing', {
             shown: String(shown),
             total: String(CHRONICLE_TOTAL),
           })}

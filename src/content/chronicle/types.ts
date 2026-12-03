@@ -1,5 +1,5 @@
-import type { EraId } from "../../data/lore/eras";
-import type { ChronicleEntryId, ThirdBlock } from "../../data/lore/chronicle";
+import type { EraId } from '../../data/lore/eras';
+import type { ChronicleEntryId, ThirdBlock } from '../../data/lore/chronicle';
 
 /** One line of the annals, in one prose language. */
 export type ChronicleEntryText = {

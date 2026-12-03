@@ -1,11 +1,11 @@
-import { useLanguage } from "../../hooks/useLanguage";
-import { chronicleEn } from "./en";
-import { chroniclePtBR } from "./pt-BR";
-import type { ChronicleText } from "./types";
+import { useLanguage } from '../../hooks/useLanguage';
+import { chronicleEn } from './en';
+import { chroniclePtBR } from './pt-BR';
+import type { ChronicleText } from './types';
 
-const TEXT: Record<"en" | "pt-BR", ChronicleText> = {
+const TEXT: Record<'en' | 'pt-BR', ChronicleText> = {
   en: chronicleEn,
-  "pt-BR": chroniclePtBR,
+  'pt-BR': chroniclePtBR,
 };
 
 /** The Chronicle's text, in the reader's prose language (the script modes read English). */
@@ -14,8 +14,4 @@ export function useChronicleText(): ChronicleText {
   return TEXT[meta.prose];
 }
 
-export type {
-  ChronicleText,
-  ChronicleEntryText,
-  ChronicleEraText,
-} from "./types";
+export type { ChronicleText, ChronicleEntryText, ChronicleEraText } from './types';
