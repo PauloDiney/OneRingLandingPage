@@ -8,3 +8,9 @@ declare module 'virtual:character-images' {
   const images: Record<string, { src: string; small: string }>;
   export default images;
 }
+
+/** The Chronicle's pictures present in public/images/Chronicle, by id. Built by vite.config.ts. */
+declare module 'virtual:chronicle-images' {
+  const images: Record<string, { src: string; small: string }>;
+  export default images;
+}

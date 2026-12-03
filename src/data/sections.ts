@@ -27,8 +27,14 @@ export const MAP_LINK = { href: '/map/' } as const;
 /** Who is who: a page of its own (personagens/index.html). */
 export const CHARACTERS_LINK = { href: '/personagens/' } as const;
 
+/** The Chronicle: the ages and the dates that matter (cronica/index.html). */
+export const CHRONICLE_LINK = { href: '/cronica/' } as const;
+
+/** The timeline: every age on one line, at the head of the Chronicle. */
+export const TIMELINE_LINK = { href: '/cronica/#linha-do-tempo' } as const;
+
 /** The pages a navigation entry can stand for (marked as current there). */
-export type NavPage = 'home' | 'map' | 'regions' | 'journey' | 'start' | 'characters';
+export type NavPage = 'home' | 'map' | 'regions' | 'journey' | 'start' | 'characters' | 'chronicle';
 
 export type NavGroupId = 'history' | 'world' | 'compendium';
 
@@ -63,8 +69,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { id: 'start', href: START_LINK.href, page: 'start' },
       { id: 'journey', href: JOURNEY_LINK.href, page: 'journey' },
-      { id: 'chronicle' },
-      { id: 'timeline' },
+      { id: 'chronicle', href: CHRONICLE_LINK.href, page: 'chronicle' },
+      { id: 'timeline', href: TIMELINE_LINK.href },
     ],
   },
   {

@@ -255,7 +255,9 @@ export function LanguageProvider({ children, page = 'home' }: ProviderProps) {
               ? messages.startPage.meta
               : page === 'characters'
                 ? messages.charactersPage.meta
-                : messages.meta;
+                : page === 'chronicle'
+                  ? messages.chroniclePage.meta
+                  : messages.meta;
     document.title = pageMeta.title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', pageMeta.description);
 

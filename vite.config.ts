@@ -13,23 +13,24 @@ import react from '@vitejs/plugin-react';
 const ringImage = fileURLToPath(new URL('./public/images/one-ring.png', import.meta.url));
 
 /*
- * Character portraits (/personagens/) arrive one by one. The page imports
- * `virtual:character-images`: the portraits that exist in
- * public/images/Characters (<id>.webp, plus <id>-960.webp for phones when
- * present). Everyone else gets a placeholder, and the page never requests a
- * file that is not there. In dev, adding or removing a file reloads the page.
+ * Pictures that arrive one by one: the character portraits (/personagens/)
+ * and the Chronicle's relics (/cronica/). A page imports its virtual module
+ * (`virtual:character-images`, `virtual:chronicle-images`): the pictures that
+ * exist in its folder under public/images (<id>.webp, plus <id>-960.webp for
+ * phones when present). Everything else gets a placeholder, and the page never
+ * requests a file that is not there. In dev, adding or removing a file
+ * reloads the page.
  */
-function characterImages(): Plugin {
-  const moduleId = 'virtual:character-images';
-  const resolvedId = `\0${moduleId}`;
-  const dir = fileURLToPath(new URL('./public/images/Characters', import.meta.url));
+function folderImages(moduleId: string, folder: string): Plugin {
+  const resolvedId = `${String.fromCharCode(0)}${moduleId}`;
+  const dir = fileURLToPath(new URL(`./public/images/${folder}`, import.meta.url));
   const inDir = (file: string) => {
     const rel = relative(dir, file);
     return !!rel && !rel.startsWith('..') && !isAbsolute(rel);
   };
 
   return {
-    name: 'character-images',
+    name: moduleId.replace('virtual:', ''),
     resolveId: (id) => (id === moduleId ? resolvedId : undefined),
     load(id) {
       if (id !== resolvedId) return;
@@ -39,7 +40,7 @@ function characterImages(): Plugin {
         const name = /^([a-z0-9-]+)\.webp$/.exec(file)?.[1];
         if (!name || name.endsWith('-960')) continue;
         const small = files.includes(`${name}-960.webp`) ? `${name}-960.webp` : file;
-        images[name] = { src: `/images/Characters/${file}`, small: `/images/Characters/${small}` };
+        images[name] = { src: `/images/${folder}/${file}`, small: `/images/${folder}/${small}` };
       }
       return `export default ${JSON.stringify(images)};`;
     },
@@ -57,7 +58,7 @@ function characterImages(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), characterImages()],
+  plugins: [react(), folderImages('virtual:character-images', 'Characters'), folderImages('virtual:chronicle-images', 'Chronicle')],
   define: {
     __RING_IMAGE__: JSON.stringify(existsSync(ringImage) ? '/images/one-ring.png' : null),
   },
@@ -75,6 +76,7 @@ export default defineConfig({
         journey: fileURLToPath(new URL('./journey/index.html', import.meta.url)),
         start: fileURLToPath(new URL('./comece/index.html', import.meta.url)),
         characters: fileURLToPath(new URL('./personagens/index.html', import.meta.url)),
+        chronicle: fileURLToPath(new URL('./cronica/index.html', import.meta.url)),
       },
       output: {
         // Stable vendor chunks: the 3D stack (atlas only) and the site's

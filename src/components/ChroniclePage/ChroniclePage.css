@@ -1,0 +1,1035 @@
+/*
+ * A Crônica: annals. The years lead, set large in the mono face; each age
+ * opens with its relic floating in the dark and lends the page its light
+ * (--light). The ruler draws the ages to scale, then docks beside the annals.
+ */
+
+.cr {
+  position: relative;
+  z-index: 1;
+  color: var(--c-bone);
+}
+
+/* The light of the age being read, behind everything. */
+.cr-light {
+  --light: #a9bde0;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(60vw 55vh at 18% 28%, color-mix(in srgb, var(--light) 15%, transparent), transparent 72%),
+    radial-gradient(55vw 60vh at 88% 92%, color-mix(in srgb, var(--light) 9%, transparent), transparent 70%);
+}
+
+/* ── The door: the Red Book ──────────────────────────────────────────── */
+
+.cr-hero {
+  position: relative;
+  height: 100svh;
+  min-height: 36rem;
+  display: grid;
+  align-items: end;
+  padding: var(--nav-h) var(--margin) 11svh;
+  overflow: clip;
+  background: var(--c-black);
+}
+
+.cr-hero__media {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.cr-hero__media picture,
+.cr-hero__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cr-hero__img {
+  object-fit: cover;
+  object-position: 72% 50%;
+}
+
+.cr-hero__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--c-black) 0%, rgba(5, 5, 5, 0.86) 34%, rgba(5, 5, 5, 0.2) 68%, rgba(5, 5, 5, 0.05) 100%),
+    linear-gradient(0deg, var(--c-black) 0%, transparent 30%);
+}
+
+/* No picture yet: the red of the book's leather, and the years of the story. */
+.cr-hero__media.is-empty {
+  background: radial-gradient(42vw 52vh at 74% 52%, rgba(150, 36, 22, 0.34), transparent 72%);
+}
+
+.cr-hero__years {
+  position: absolute;
+  right: var(--margin);
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  justify-items: end;
+  font-size: clamp(5rem, 15vw, 15rem);
+  line-height: 0.86;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(232, 231, 227, 0.1);
+}
+
+.cr-hero__inner {
+  position: relative;
+  max-width: 48rem;
+}
+
+.cr-hero__kicker {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 2rem;
+  color: var(--c-ash);
+}
+
+.cr-hero__title {
+  font-size: var(--fs-h1);
+  line-height: 0.92;
+  font-weight: 400;
+}
+
+.cr-hero__title .mask {
+  display: block;
+}
+
+.cr-hero__line {
+  display: block;
+  padding-top: 0.05em;
+}
+
+.cr-hero__lead {
+  max-width: 30ch;
+  margin-top: 2.2rem;
+  color: #cfccc5;
+}
+
+.cr-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 2.4rem;
+  font-size: var(--fs-small);
+  color: var(--c-stone);
+}
+
+/* ── The timeline: every age to scale ────────────────────────────────── */
+
+.cr-line {
+  position: relative;
+  padding: 18svh var(--margin) 16svh;
+  border-top: 1px solid var(--line-dark);
+}
+
+.cr-line__kicker {
+  color: var(--c-ash);
+}
+
+.cr-line__title {
+  margin-top: 1.4rem;
+  font-size: var(--fs-h2);
+  line-height: 1;
+}
+
+.cr-line__lead {
+  max-width: 44ch;
+  margin-top: 1.4rem;
+  color: var(--c-ash);
+}
+
+.cr-scale {
+  list-style: none;
+  display: flex;
+  gap: 3px;
+  margin-top: 9svh;
+}
+
+.cr-scale__age {
+  flex: var(--size) 1 0;
+  min-width: 0;
+}
+
+.cr-scale__go {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cr-scale__bar {
+  position: relative;
+  display: block;
+  height: 5rem;
+  border-top: 2px solid var(--light);
+  background: color-mix(in srgb, var(--light) 12%, transparent);
+  transition: background-color 0.5s var(--ease-out);
+}
+
+.cr-scale__go:hover .cr-scale__bar,
+.cr-scale__go:focus-visible .cr-scale__bar {
+  background: color-mix(in srgb, var(--light) 26%, transparent);
+}
+
+/* The Elder Days are drawn shortened: hatched, with a break at their end. */
+.cr-scale__age[data-era='elder'] .cr-scale__bar {
+  background-image: repeating-linear-gradient(135deg, transparent 0 7px, rgba(232, 231, 227, 0.05) 7px 8px);
+}
+
+.cr-scale__age[data-era='elder'] .cr-scale__bar::after {
+  content: '≈';
+  position: absolute;
+  right: 0.4rem;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 1.3rem;
+  color: var(--light);
+}
+
+/* The Fourth Age has no end: it fades out. */
+.cr-scale__age[data-era='fourth'] .cr-scale__bar {
+  mask-image: linear-gradient(90deg, #000 35%, transparent);
+}
+
+.cr-scale__tick {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  bottom: 0;
+  width: 1px;
+  height: 62%;
+  background: var(--light);
+  transform-origin: 50% 100%;
+}
+
+.cr-scale__tick[data-layer='important'] {
+  height: 40%;
+  opacity: 0.75;
+}
+
+.cr-scale__tick[data-layer='deeper'] {
+  height: 24%;
+  opacity: 0.5;
+}
+
+.cr-scale__label {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 1.1rem;
+  padding-right: 0.5rem;
+}
+
+.cr-scale__mark {
+  font-size: 1.7rem;
+  line-height: 1;
+  color: var(--light);
+}
+
+.cr-scale__name {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.3vw, 1.3rem);
+  line-height: 1.1;
+}
+
+.cr-scale__span {
+  font-size: var(--fs-label);
+  color: var(--c-stone);
+}
+
+.cr-line__notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 3rem;
+  margin-top: 3rem;
+  font-size: var(--fs-small);
+  color: var(--c-stone);
+}
+
+.cr-line__notes p {
+  max-width: 52ch;
+}
+
+.cr-reckon {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem var(--gutter);
+  margin-top: 10svh;
+  padding-top: 2.2rem;
+  border-top: 1px solid var(--line-dark);
+}
+
+.cr-reckon__title {
+  grid-column: 1 / -1;
+  color: var(--c-ash);
+}
+
+.cr-reckon__col {
+  max-width: 44ch;
+  color: #cfccc5;
+}
+
+.cr-reckon__note {
+  grid-column: 1 / -1;
+  max-width: 80ch;
+  font-size: var(--fs-small);
+  color: var(--c-stone);
+}
+
+.cr-line__switch {
+  margin-top: 7svh;
+}
+
+/* ── The switch: the essential, or everything ────────────────────────── */
+
+.cr-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cr-switch__label {
+  margin-right: 0.6rem;
+  color: var(--c-stone);
+}
+
+.cr-switch__opt {
+  padding: 0.7rem 1.1rem;
+  border: 1px solid var(--line-dark);
+  border-radius: 999px;
+  background: none;
+  color: var(--c-ash);
+  cursor: pointer;
+  transition:
+    background-color 0.4s var(--ease-out),
+    color 0.4s var(--ease-out),
+    border-color 0.4s var(--ease-out);
+}
+
+.cr-switch__opt:hover {
+  border-color: rgba(232, 231, 227, 0.4);
+  color: var(--c-bone);
+}
+
+.cr-switch__opt[aria-pressed='true'] {
+  border-color: var(--c-bone);
+  background: var(--c-bone);
+  color: var(--c-black);
+}
+
+.cr-switch__count {
+  margin-left: 0.8rem;
+  font-size: var(--fs-small);
+  color: var(--c-stone);
+}
+
+/* ── An age ──────────────────────────────────────────────────────────── */
+
+.cr-age {
+  position: relative;
+  padding: 16svh var(--margin) 10svh;
+  /* The relic's glow and its turn reach past the edge. */
+  overflow-x: clip;
+}
+
+.cr-age__head {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: calc(var(--gutter) * 3);
+  align-items: center;
+  min-height: 88svh;
+}
+
+/* Ages alternate sides: the relic left, then right. */
+.cr-age:nth-child(even) .cr-relic {
+  order: 2;
+}
+
+.cr-relic {
+  max-width: 34rem;
+}
+
+.cr-relic__frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+}
+
+.cr-relic__glow {
+  position: absolute;
+  inset: -12%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--light) 30%, transparent), transparent);
+  filter: blur(24px);
+  opacity: 0.85;
+}
+
+.cr-relic__float {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.cr-relic__float picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The relics are shot on black: lighten lets the page's own dark show through. */
+.cr-relic__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: lighten;
+}
+
+.cr-relic__mark {
+  font-size: clamp(8rem, 20vw, 19rem);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--light);
+  opacity: 0.75;
+}
+
+.cr-relic__caption {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 34ch;
+  margin-top: 1.6rem;
+}
+
+.cr-relic__kicker {
+  color: var(--c-stone);
+}
+
+.cr-relic__name {
+  font-size: clamp(1.3rem, 1.8vw, 1.8rem);
+  line-height: 1.1;
+}
+
+.cr-relic__note {
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--c-ash);
+}
+
+.cr-age__mark {
+  font-size: clamp(6rem, 14vw, 13rem);
+  line-height: 0.8;
+  color: var(--light);
+}
+
+.cr-age__name {
+  margin-top: 1.6rem;
+  font-size: var(--fs-h2);
+  line-height: 1;
+}
+
+.cr-age__line {
+  display: block;
+  padding-top: 0.06em;
+}
+
+.cr-age__span {
+  margin-top: 1rem;
+  font-size: var(--fs-small);
+  color: var(--c-stone);
+}
+
+.cr-age__intro {
+  max-width: 34ch;
+  margin-top: 2.2rem;
+  color: #cfccc5;
+}
+
+/* The Third Age's three blocks. */
+.cr-block__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem 1.6rem;
+  margin: 12svh 0 0;
+  padding-top: 2.2rem;
+  border-top: 1px solid var(--line-dark);
+  font-weight: 400;
+}
+
+.cr-block__name .t-serif {
+  font-size: var(--fs-h3);
+  line-height: 1.05;
+}
+
+.cr-block__span {
+  font-size: var(--fs-small);
+  color: var(--c-stone);
+}
+
+/* ── The annals ──────────────────────────────────────────────────────── */
+
+.cr-annals {
+  list-style: none;
+  margin-top: 8svh;
+}
+
+.cr-block__name + .cr-annals {
+  margin-top: 3rem;
+}
+
+.cr-entry {
+  display: grid;
+  grid-template-columns: minmax(11rem, 3fr) minmax(0, 7fr);
+  gap: var(--gutter);
+  padding: 2.4rem 0;
+  border-top: 1px solid var(--line-dark);
+}
+
+.cr-entry__date {
+  font-size: clamp(1.3rem, 2.4vw, 2.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--c-ash);
+}
+
+.cr-entry[data-layer='essential'] .cr-entry__date {
+  color: var(--light);
+}
+
+.cr-entry__title {
+  font-size: clamp(1.5rem, 2.3vw, 2.4rem);
+  line-height: 1.05;
+  font-weight: 400;
+}
+
+.cr-entry[data-layer='deeper'] .cr-entry__title {
+  color: var(--c-ash);
+}
+
+.cr-entry__text {
+  max-width: 58ch;
+  margin-top: 0.9rem;
+  color: #cfccc5;
+}
+
+.cr-entry__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.2rem;
+  margin-top: 1.2rem;
+}
+
+.cr-entry__layer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--c-stone);
+}
+
+.cr-entry__layer::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--light);
+}
+
+.cr-entry[data-layer='essential'] .cr-entry__layer::before {
+  background: var(--light);
+}
+
+.cr-entry[data-layer='deeper'] .cr-entry__layer::before {
+  opacity: 0.5;
+}
+
+.cr-entry__who {
+  color: var(--c-ash);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition:
+    color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out);
+}
+
+.cr-entry__who:hover,
+.cr-entry__who:focus-visible {
+  color: var(--c-bone);
+  border-bottom-color: currentColor;
+}
+
+/* ── The rail: the ruler, docked beside the annals ───────────────────── */
+
+.cr-rail {
+  --light: #a9bde0;
+  position: fixed;
+  z-index: 20;
+  left: var(--margin);
+  top: calc(var(--nav-h) + 4vh);
+  bottom: 6vh;
+  width: 6.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s var(--ease-out),
+    visibility 0.6s;
+}
+
+.cr-rail.is-on {
+  opacity: 1;
+  visibility: visible;
+}
+
+.cr-rail__now {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.cr-rail__kicker {
+  color: var(--c-stone);
+}
+
+.cr-rail__date-mask {
+  display: block;
+  overflow: hidden;
+}
+
+.cr-rail__date {
+  display: block;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  color: var(--light);
+  transition: color 0.8s var(--ease-out);
+}
+
+.cr-rail__era {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  line-height: 1.15;
+  color: var(--c-ash);
+}
+
+.cr-rail__scale {
+  position: relative;
+  flex: 1;
+  min-height: 8rem;
+  list-style: none;
+}
+
+.cr-rail__age {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--start) * 100%);
+  height: calc(var(--size) * 100%);
+}
+
+.cr-rail__go {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  padding: 0.1rem 0 0 1.2rem;
+  border: 0;
+  background: none;
+  color: var(--c-stone);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cr-rail__go::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 3px;
+  background: color-mix(in srgb, var(--light) 32%, transparent);
+  transition: background-color 0.5s var(--ease-out);
+}
+
+.cr-rail__age[data-current] .cr-rail__go::before,
+.cr-rail__go:hover::before,
+.cr-rail__go:focus-visible::before {
+  background: var(--light);
+}
+
+.cr-rail__age[data-era='fourth'] .cr-rail__go::before {
+  mask-image: linear-gradient(180deg, #000 30%, transparent);
+}
+
+.cr-rail__mark {
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.cr-rail__age[data-current] .cr-rail__mark {
+  color: var(--c-bone);
+}
+
+.cr-rail__here {
+  position: absolute;
+  left: -4px;
+  top: calc(var(--at) * 100%);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--c-gold);
+  box-shadow:
+    0 0 0 4px rgba(184, 155, 94, 0.18),
+    0 0 18px var(--light);
+  translate: 0 -50%;
+  transition: top 0.9s var(--ease-out);
+  pointer-events: none;
+}
+
+.cr-rail__switch {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+}
+
+.cr-rail__switch .cr-switch__opt {
+  padding: 0.5rem 0.6rem;
+  font-size: 0.625rem;
+  text-align: left;
+}
+
+/* ── After the annals ────────────────────────────────────────────────── */
+
+.cr-end {
+  position: relative;
+  padding: 18svh var(--margin) 8svh;
+  border-top: 1px solid var(--line-dark);
+}
+
+.cr-epilogue {
+  max-width: 52rem;
+  padding-bottom: 18svh;
+}
+
+.cr-epilogue__kicker {
+  color: var(--c-ash);
+}
+
+.cr-epilogue__line {
+  margin-top: 1.4rem;
+  font-size: var(--fs-h2);
+  line-height: 1;
+}
+
+.cr-epilogue__text {
+  max-width: 52ch;
+  margin-top: 2rem;
+  font-size: var(--fs-lead);
+  line-height: 1.4;
+  color: #cfccc5;
+}
+
+.cr-end__kicker {
+  margin: 0 0 2rem;
+  color: var(--c-ash);
+}
+
+.cr-end__title {
+  font-size: clamp(3rem, 8vw, 9rem);
+  line-height: 0.94;
+  max-width: 14ch;
+}
+
+.cr-end__line {
+  display: block;
+  padding-top: 0.06em;
+}
+
+.cr-end__sub {
+  max-width: 32ch;
+  margin-top: 3rem;
+  color: #cfccc5;
+}
+
+.cr-end__doors {
+  list-style: none;
+  margin-top: 12svh;
+  border-top: 1px solid var(--line-dark);
+}
+
+.cr-end__door {
+  display: grid;
+  grid-template-columns: 4rem 1fr auto;
+  align-items: baseline;
+  gap: var(--gutter);
+  padding: 1.6rem 0;
+  border-bottom: 1px solid var(--line-dark);
+  color: var(--c-bone);
+  text-decoration: none;
+}
+
+.cr-end__door-num {
+  color: var(--c-stone);
+}
+
+.cr-end__door-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.6vw, 3.6rem);
+  line-height: 1;
+  transition:
+    color 0.4s var(--ease-out),
+    translate 0.6s var(--ease-out);
+}
+
+.cr-end__arrow {
+  font-size: 1.4rem;
+  color: var(--c-stone);
+  transition:
+    translate 0.6s var(--ease-out),
+    color 0.4s var(--ease-out);
+}
+
+.cr-end__door:hover .cr-end__door-name,
+.cr-end__door:focus-visible .cr-end__door-name {
+  color: var(--c-gold);
+  translate: 0.4rem 0;
+}
+
+.cr-end__door:hover .cr-end__arrow,
+.cr-end__door:focus-visible .cr-end__arrow {
+  color: var(--c-bone);
+  translate: 0.5rem 0;
+}
+
+.cr-end__legal {
+  max-width: 70ch;
+  margin-top: 14svh;
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--c-stone);
+}
+
+/* ── Script modes: the script faces reach further above and below ─────── */
+
+html:is(.script-elvish, .script-dwarvish) :is(.cr-age__name, .cr-entry__title, .cr-scale__name, .cr-relic__name, .cr-block__name) {
+  line-height: 1.25;
+}
+
+/* ── Wide screens: room for the rail beside the annals ───────────────── */
+
+@media (min-width: 900px) {
+  .cr-age {
+    padding-left: calc(var(--margin) + 8.5rem);
+  }
+}
+
+/* ── Phones ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 899px) {
+  .cr-hero__media::after {
+    background:
+      linear-gradient(0deg, var(--c-black) 0%, rgba(5, 5, 5, 0.85) 40%, rgba(5, 5, 5, 0.15) 75%),
+      linear-gradient(180deg, rgba(5, 5, 5, 0.6) 0%, transparent 25%);
+  }
+
+  .cr-hero__years {
+    top: 32%;
+  }
+
+  /* The ruler stands up: the ages run down the screen, still to scale. */
+  .cr-scale {
+    flex-direction: column;
+    height: 110svh;
+  }
+
+  /* The short ages get room for their label (the First Age is too thin to hold it to scale). */
+  .cr-scale__age {
+    min-height: 5rem;
+  }
+
+  .cr-scale__go {
+    display: flex;
+    gap: 1rem;
+    height: 100%;
+  }
+
+  .cr-scale__bar {
+    flex: 0 0 4rem;
+    height: 100%;
+    border-top: 0;
+    border-left: 2px solid var(--light);
+  }
+
+  .cr-scale__age[data-era='fourth'] .cr-scale__bar {
+    mask-image: linear-gradient(180deg, #000 35%, transparent);
+  }
+
+  .cr-scale__age[data-era='elder'] .cr-scale__bar::after {
+    right: 50%;
+    top: auto;
+    bottom: 0.1rem;
+    translate: 50% 0;
+  }
+
+  .cr-scale__tick {
+    left: 0;
+    top: calc(var(--x) * 100%);
+    bottom: auto;
+    width: 62%;
+    height: 1px;
+    transform-origin: 0 50%;
+  }
+
+  .cr-scale__tick[data-layer='important'] {
+    width: 40%;
+    height: 1px;
+  }
+
+  .cr-scale__tick[data-layer='deeper'] {
+    width: 24%;
+    height: 1px;
+  }
+
+  .cr-scale__label {
+    margin-top: 0;
+    align-content: start;
+  }
+
+  .cr-reckon {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cr-age__head {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    gap: 4rem;
+  }
+
+  .cr-age:nth-child(even) .cr-relic {
+    order: 0;
+  }
+
+  .cr-relic {
+    max-width: 24rem;
+    margin-inline: auto;
+  }
+
+  .cr-entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+    padding: 2rem 0;
+  }
+
+  /* The rail becomes a strip at the foot of the screen: the date, and the ages in a line. */
+  .cr-rail {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem var(--margin) calc(0.7rem + env(safe-area-inset-bottom));
+    background: rgba(5, 5, 5, 0.88);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line-dark);
+  }
+
+  .cr-rail__now {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .cr-rail__kicker,
+  .cr-rail__switch,
+  .cr-rail__mark {
+    display: none;
+  }
+
+  .cr-rail__date {
+    white-space: nowrap;
+    font-size: 0.85rem;
+  }
+
+  .cr-rail__era {
+    display: none;
+  }
+
+  .cr-rail__scale {
+    flex: 1;
+    min-height: 0;
+    height: 14px;
+  }
+
+  .cr-rail__age {
+    top: 0;
+    bottom: 0;
+    height: auto;
+    left: calc(var(--start) * 100%);
+    right: auto;
+    width: calc(var(--size) * 100%);
+  }
+
+  .cr-rail__go {
+    padding: 0;
+  }
+
+  .cr-rail__go::before {
+    left: 1px;
+    right: 1px;
+    top: 50%;
+    bottom: auto;
+    width: auto;
+    height: 3px;
+    translate: 0 -50%;
+  }
+
+  .cr-rail__age[data-era='fourth'] .cr-rail__go::before {
+    mask-image: linear-gradient(90deg, #000 30%, transparent);
+  }
+
+  .cr-rail__here {
+    left: calc(var(--at) * 100%);
+    top: 50%;
+    translate: -50% -50%;
+    transition: left 0.9s var(--ease-out);
+  }
+
+  .cr-end__door {
+    grid-template-columns: 2.6rem 1fr auto;
+  }
+
+  .cr-end {
+    padding-bottom: calc(8svh + 3.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-scale__bar,
+  .cr-switch__opt,
+  .cr-entry__who,
+  .cr-rail,
+  .cr-rail__date,
+  .cr-rail__go::before,
+  .cr-rail__here,
+  .cr-end__door-name,
+  .cr-end__arrow {
+    transition: none;
+  }
+}
