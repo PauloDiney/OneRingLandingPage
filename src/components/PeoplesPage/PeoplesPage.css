@@ -289,7 +289,8 @@
 .pv-band__hands {
   position: absolute;
   z-index: 1;
-  top: 1.4rem;
+  /* Low on the right, where the band has already gone dark. */
+  bottom: 1.6rem;
   right: var(--margin);
   max-width: 34ch;
   font-size: var(--fs-small);
@@ -309,7 +310,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
-  margin-bottom: 0.6rem;
+  /* Clear of a capital accent rising off the name below. */
+  margin-bottom: calc(var(--fs-display) * 0.18);
   color: var(--c-ash);
 }
 
@@ -327,6 +329,12 @@
 .pv-people__line {
   display: block;
   padding-top: 0.04em;
+}
+
+/* Room above the line for capital accents (Águias), which the tight leading would clip. */
+.pv-people__name .mask {
+  padding-top: 0.22em;
+  margin-top: -0.22em;
 }
 
 .pv-people__original {
@@ -886,6 +894,8 @@ html:is(.script-elvish, .script-dwarvish) :is(.pv-people__name, .pv-maker__peopl
   }
 
   .pv-band__hands {
+    top: 1.2rem;
+    bottom: auto;
     max-width: 22ch;
   }
 
