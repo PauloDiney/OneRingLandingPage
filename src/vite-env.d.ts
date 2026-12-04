@@ -14,3 +14,9 @@ declare module 'virtual:chronicle-images' {
   const images: Record<string, { src: string; small: string }>;
   export default images;
 }
+
+/** The peoples' pictures present in public/images/Peoples, by id. Built by vite.config.ts. */
+declare module 'virtual:peoples-images' {
+  const images: Record<string, { src: string; small: string }>;
+  export default images;
+}

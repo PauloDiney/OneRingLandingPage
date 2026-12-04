@@ -33,8 +33,11 @@ export const CHRONICLE_LINK = { href: '/cronica/' } as const;
 /** The timeline: every age on one line, at the head of the Chronicle. */
 export const TIMELINE_LINK = { href: '/cronica/#linha-do-tempo' } as const;
 
+/** The free peoples: who made them, how far they went, what their hands do (povos/index.html). */
+export const PEOPLES_LINK = { href: '/povos/' } as const;
+
 /** The pages a navigation entry can stand for (marked as current there). */
-export type NavPage = 'home' | 'map' | 'regions' | 'journey' | 'start' | 'characters' | 'chronicle';
+export type NavPage = 'home' | 'map' | 'regions' | 'journey' | 'start' | 'characters' | 'chronicle' | 'peoples';
 
 export type NavGroupId = 'history' | 'world' | 'compendium';
 
@@ -79,7 +82,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { id: 'atlas', href: MAP_LINK.href, page: 'map' },
       { id: 'regions', href: REGIONS_LINK.href, page: 'regions' },
-      { id: 'peoples' },
+      { id: 'peoples', href: PEOPLES_LINK.href, page: 'peoples' },
     ],
   },
   {

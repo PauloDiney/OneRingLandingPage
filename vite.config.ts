@@ -13,9 +13,10 @@ import react from '@vitejs/plugin-react';
 const ringImage = fileURLToPath(new URL('./public/images/one-ring.png', import.meta.url));
 
 /*
- * Pictures that arrive one by one: the character portraits (/personagens/)
- * and the Chronicle's relics (/cronica/). A page imports its virtual module
- * (`virtual:character-images`, `virtual:chronicle-images`): the pictures that
+ * Pictures that arrive one by one: the character portraits (/personagens/),
+ * the Chronicle's relics (/cronica/) and the peoples' hands (/povos/). A page
+ * imports its virtual module (`virtual:character-images`,
+ * `virtual:chronicle-images`, `virtual:peoples-images`): the pictures that
  * exist in its folder under public/images (<id>.webp, plus <id>-960.webp for
  * phones when present). Everything else gets a placeholder, and the page never
  * requests a file that is not there. In dev, adding or removing a file
@@ -58,7 +59,12 @@ function folderImages(moduleId: string, folder: string): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), folderImages('virtual:character-images', 'Characters'), folderImages('virtual:chronicle-images', 'Chronicle')],
+  plugins: [
+    react(),
+    folderImages('virtual:character-images', 'Characters'),
+    folderImages('virtual:chronicle-images', 'Chronicle'),
+    folderImages('virtual:peoples-images', 'Peoples'),
+  ],
   define: {
     __RING_IMAGE__: JSON.stringify(existsSync(ringImage) ? '/images/one-ring.png' : null),
   },
@@ -77,6 +83,7 @@ export default defineConfig({
         start: fileURLToPath(new URL('./comece/index.html', import.meta.url)),
         characters: fileURLToPath(new URL('./personagens/index.html', import.meta.url)),
         chronicle: fileURLToPath(new URL('./cronica/index.html', import.meta.url)),
+        peoples: fileURLToPath(new URL('./povos/index.html', import.meta.url)),
       },
       output: {
         // Stable vendor chunks: the 3D stack (atlas only) and the site's
