@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { isAbsolute, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
 /*
@@ -58,12 +58,102 @@ function folderImages(moduleId: string, folder: string): Plugin {
   };
 }
 
+/*
+ * The pages, once: each entry's HTML, its address and the picture a shared
+ * link shows (public/images/og/<og>.jpg, 1200 × 630). The 404 page has no
+ * address of its own and is kept out of search.
+ */
+const PAGES = [
+  { entry: 'main', html: 'index.html', path: '/', og: 'home' },
+  { entry: 'map', html: 'map/index.html', path: '/map/', og: 'map' },
+  { entry: 'regions', html: 'regions/index.html', path: '/regions/', og: 'regions' },
+  { entry: 'journey', html: 'journey/index.html', path: '/journey/', og: 'journey' },
+  { entry: 'start', html: 'comece/index.html', path: '/comece/', og: 'start' },
+  { entry: 'characters', html: 'personagens/index.html', path: '/personagens/', og: 'characters' },
+  { entry: 'chronicle', html: 'cronica/index.html', path: '/cronica/', og: 'chronicle' },
+  { entry: 'peoples', html: 'povos/index.html', path: '/povos/', og: 'peoples' },
+  { entry: 'notFound', html: '404.html', path: null, og: null },
+] as const;
+
+/*
+ * Where the site lives, for the absolute addresses link previews and the
+ * sitemap need: SITE_URL (e.g. https://example.com) or, on Vercel, the
+ * project's production domain. Without one, previews get root-relative
+ * pictures (most apps then show no picture) and no sitemap is written.
+ */
+const SITE_URL = (
+  process.env.SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')
+).replace(/\/+$/, '');
+
+const SITE_NAME = 'The One Ring — Middle-earth';
+
+/*
+ * Link previews (Open Graph and Twitter cards) for every page, read from the
+ * page's own <title> and description, plus robots.txt and sitemap.xml at
+ * build time. The tags follow the HTML's language (English); the page itself
+ * switches language once it runs, which crawlers do not wait for.
+ */
+function siteMeta(): Plugin {
+  return {
+    name: 'site-meta',
+    transformIndexHtml(html, ctx) {
+      const page = PAGES.find((p) => `/${p.html}` === ctx.path);
+      if (!page?.og) return;
+      const title = /<title>([^<]*)<\/title>/.exec(html)?.[1].trim() ?? SITE_NAME;
+      const description = /name="description"\s+content="([^"]*)"/.exec(html)?.[1].trim() ?? '';
+      const image = `${SITE_URL}/images/og/${page.og}.jpg`;
+      const meta = (attr: 'property' | 'name', key: string, content: string): HtmlTagDescriptor => ({
+        tag: 'meta',
+        attrs: { [attr]: key, content },
+        injectTo: 'head',
+      });
+      const tags = [
+        meta('property', 'og:type', 'website'),
+        meta('property', 'og:site_name', SITE_NAME),
+        meta('property', 'og:title', title),
+        meta('property', 'og:description', description),
+        meta('property', 'og:image', image),
+        meta('property', 'og:image:width', '1200'),
+        meta('property', 'og:image:height', '630'),
+        meta('property', 'og:locale', 'en_US'),
+        meta('property', 'og:locale:alternate', 'pt_BR'),
+        meta('name', 'twitter:card', 'summary_large_image'),
+        meta('name', 'twitter:title', title),
+        meta('name', 'twitter:description', description),
+        meta('name', 'twitter:image', image),
+      ];
+      if (SITE_URL) {
+        tags.push(meta('property', 'og:url', `${SITE_URL}${page.path}`), {
+          tag: 'link',
+          attrs: { rel: 'canonical', href: `${SITE_URL}${page.path}` },
+          injectTo: 'head',
+        });
+      }
+      return tags;
+    },
+    generateBundle() {
+      const sitemap = SITE_URL ? `Sitemap: ${SITE_URL}/sitemap.xml\n` : '';
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n${sitemap}` });
+      if (!SITE_URL) return;
+      const urls = PAGES.filter((p) => p.path)
+        .map((p) => `  <url><loc>${SITE_URL}${p.path}</loc></url>`)
+        .join('\n');
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+      });
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     react(),
     folderImages('virtual:character-images', 'Characters'),
     folderImages('virtual:chronicle-images', 'Chronicle'),
     folderImages('virtual:peoples-images', 'Peoples'),
+    siteMeta(),
   ],
   define: {
     __RING_IMAGE__: JSON.stringify(existsSync(ringImage) ? '/images/one-ring.png' : null),
@@ -75,16 +165,7 @@ export default defineConfig({
       // One entry per page. The atlas (/map/) is its own entry, so three.js
       // and the 3D code never weigh on the other pages; shared code is split
       // out once.
-      input: {
-        main: fileURLToPath(new URL('./index.html', import.meta.url)),
-        map: fileURLToPath(new URL('./map/index.html', import.meta.url)),
-        regions: fileURLToPath(new URL('./regions/index.html', import.meta.url)),
-        journey: fileURLToPath(new URL('./journey/index.html', import.meta.url)),
-        start: fileURLToPath(new URL('./comece/index.html', import.meta.url)),
-        characters: fileURLToPath(new URL('./personagens/index.html', import.meta.url)),
-        chronicle: fileURLToPath(new URL('./cronica/index.html', import.meta.url)),
-        peoples: fileURLToPath(new URL('./povos/index.html', import.meta.url)),
-      },
+      input: Object.fromEntries(PAGES.map((p) => [p.entry, fileURLToPath(new URL(`./${p.html}`, import.meta.url))])),
       output: {
         // Stable vendor chunks: the 3D stack (atlas only) and the site's
         // runtime (both pages) are cached apart from the code that changes.

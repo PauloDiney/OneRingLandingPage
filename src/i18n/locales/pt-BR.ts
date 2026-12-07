@@ -810,4 +810,21 @@ export const ptBR: Messages = {
       chronicle: 'A Crônica',
     },
   },
+  notFoundPage: {
+    meta: {
+      title: 'Fora do mapa — Terra-média',
+      description: 'Este caminho não leva a lugar nenhum: a página que você procurava não existe ou mudou de lugar.',
+    },
+    skip: 'Pular para os caminhos de volta',
+    kicker: 'Fora do mapa',
+    titleA: 'Nem todos os que vagueiam',
+    titleB: 'estão perdidos.',
+    lead: 'Mas este caminho não leva a lugar nenhum: a página que você procurava não existe ou mudou de lugar. Volte por um destes caminhos.',
+    doors: {
+      home: 'O início',
+      start: 'Comece aqui',
+      atlas: 'O atlas',
+      characters: 'Personagens',
+    },
+  },
 };

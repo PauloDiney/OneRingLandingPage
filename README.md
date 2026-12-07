@@ -1,6 +1,6 @@
 # The One Ring — A Journey Across Middle-earth
 
-Um site editorial sobre a Terra-média, em quatro páginas, onde o scroll conduz a narrativa.
+Um site editorial sobre a Terra-média, em oito páginas, onde o scroll conduz a narrativa.
 Na página inicial, ele é a linha do tempo de um filme: o vídeo nunca toca sozinho. Rolar
 para baixo avança os frames, e rolar para cima volta.
 
@@ -39,9 +39,33 @@ O projeto é um app Vite multipágina. Cada página tem seu próprio HTML e entr
 | `/map/` | `map/index.html` → `src/map.tsx` | **O atlas.** Mapa 3D interativo (`public/Models/Mapa3D.glb`), com 6 regiões e 33 lugares marcados. Aceita `?region=<id>` para voar direto a uma região. |
 | `/regions/` | `regions/index.html` → `src/regions.tsx` | **As regiões.** Um capítulo por região (Condado, Valfenda, Moria, Rohan, Gondor e Mordor), cada um com composição e movimento próprios. |
 | `/journey/` | `journey/index.html` → `src/journey.tsx` | **A jornada.** Narrativa contínua em 10 etapas, do Condado à Montanha da Perdição, com linha de progresso e rota desenhada pelo scroll. |
+| `/comece/` | `comece/index.html` → `src/start.tsx` | **Comece aqui.** A história inteira em doze capítulos de tela cheia, da Música dos Ainur à partida dos últimos Elfos. |
+| `/personagens/` | `personagens/index.html` → `src/characters.tsx` | **Personagens.** Um mural de 30 rostos, com filtros por povo e por Era e uma ficha para cada um. |
+| `/cronica/` | `cronica/index.html` → `src/chronicle.tsx` | **A Crônica.** As Eras e as datas que importam, com a linha do tempo (`#linha-do-tempo`) no alto e uma relíquia para cada Era. |
+| `/povos/` | `povos/index.html` → `src/peoples.tsx` | **Os Povos Livres.** Quem fez cada povo, um capítulo com mãos em ação para cada um, até onde foi cada povo élfico e quanto vive cada povo. |
+| — | `404.html` → `src/notFound.tsx` | **Fora do mapa.** A página de erro 404: um caminho que não leva a lugar nenhum e os caminhos de volta. Fica fora das buscas (`noindex`). |
 
 Cada página responde a uma pergunta: o mapa mostra **onde**, as regiões mostram **como é**, e
 a jornada mostra **como foi atravessar**.
+
+A lista de páginas fica em um só lugar, `PAGES` no `vite.config.ts`, e dela saem as entradas do
+build, a prévia de links e o sitemap. Uma página nova entra ali, no menu (`src/data/sections.ts`)
+e no `pageMeta` do `LanguageProvider`.
+
+### Publicação: prévias de link, sitemap e 404
+
+- **Prévias de link (Open Graph e Twitter).** O plugin `siteMeta` do `vite.config.ts` lê o
+  `<title>` e a descrição de cada HTML e acrescenta as tags `og:*` e `twitter:*`. A imagem de cada
+  página está em `public/images/og/<página>.jpg`, em 1200 × 630. As tags seguem o idioma do HTML
+  (inglês): quem compartilha não executa o JavaScript que troca o idioma.
+- **Endereço do site.** As prévias e o sitemap precisam de endereços absolutos. Defina
+  `SITE_URL` no build (ex.: `SITE_URL=https://exemplo.com npm run build`); na Vercel, o domínio de
+  produção do projeto (`VERCEL_PROJECT_PRODUCTION_URL`) é usado sozinho. Sem endereço, a imagem da
+  prévia fica com caminho relativo (a maioria dos apps não a mostra), e o `sitemap.xml` não é gerado.
+- **`robots.txt` e `sitemap.xml`** são gerados no build, em `dist/`. O `robots.txt` aponta para o
+  sitemap quando há endereço.
+- **404.** O build gera `dist/404.html`, que a Vercel, a Netlify e o GitHub Pages servem sozinhos
+  para endereços inexistentes. No `npm run dev`, abra `/404.html` para vê-la.
 
 ### Página inicial
 

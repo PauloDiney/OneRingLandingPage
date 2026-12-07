@@ -804,4 +804,21 @@ export const en = {
       chronicle: 'The Chronicle',
     },
   },
+  notFoundPage: {
+    meta: {
+      title: 'Off the map — Middle-earth',
+      description: 'This road leads nowhere: the page you were looking for does not exist or has moved.',
+    },
+    skip: 'Skip to the ways back',
+    kicker: 'Off the map',
+    titleA: 'Not all those who wander',
+    titleB: 'are lost.',
+    lead: 'But this road leads nowhere: the page you were looking for does not exist or has moved. Take one of the ways back.',
+    doors: {
+      home: 'The beginning',
+      start: 'Start here',
+      atlas: 'The atlas',
+      characters: 'Characters',
+    },
+  },
 };

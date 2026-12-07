@@ -37,7 +37,7 @@ export const TIMELINE_LINK = { href: '/cronica/#linha-do-tempo' } as const;
 export const PEOPLES_LINK = { href: '/povos/' } as const;
 
 /** The pages a navigation entry can stand for (marked as current there). */
-export type NavPage = 'home' | 'map' | 'regions' | 'journey' | 'start' | 'characters' | 'chronicle' | 'peoples';
+export type NavPage = 'home' | 'map' | 'regions' | 'journey' | 'start' | 'characters' | 'chronicle' | 'peoples' | 'notFound';
 
 export type NavGroupId = 'history' | 'world' | 'compendium';
 
