@@ -55,7 +55,7 @@
   gap: var(--gap);
   width: max-content;
   height: 100%;
-  /* The gap after the last face too: half the track is exactly one copy. */
+  /* The gap after the last face too: every copy is exactly the same length. */
   padding-right: var(--gap);
 }
 

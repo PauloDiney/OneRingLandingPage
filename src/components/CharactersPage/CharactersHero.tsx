@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { gsap, EASE_OUT } from '../../lib/gsap';
 import { MQ } from '../../lib/media';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -31,10 +31,20 @@ const byId = (id: CharacterId) => CHARACTERS.find((c) => c.id === id)!;
 /** Seconds one row takes to drift by its own length. */
 const DRIFT = { desktop: 150, phone: 90 };
 
+/** How far the rows part on leaving the door, in percent of their width. */
+const PART = { desktop: 9, phone: 18 };
+
+/**
+ * Screen widths a row must still cover once it has drifted by one whole copy:
+ * the screen, the slack on its left (20vw, see .ch-wall__drift) and the
+ * parting (a share of both), rounded up.
+ */
+const COVER = 1.45;
+
 type FaceProps = {
   character: Character;
   name: string;
-  /** The second copy of a row, there only to close the loop. */
+  /** A further copy of a row, there only to fill the width and close the loop. */
   echo: boolean;
   onOpen: () => void;
 };
@@ -84,15 +94,40 @@ export function CharactersHero({ onOpen }: Props) {
   const rows = phone ? PHONE_ROWS : ROWS;
   const split = phone ? 1 : 2;
 
+  /*
+   * Copies of its faces each row holds. Tiles are sized by the row's height,
+   * so a wide, short window needs more of them to reach the right edge. Zero
+   * until measured (before the first paint); then it only ever grows.
+   */
+  const [copies, setCopies] = useState(0);
+  const measured = copies > 0;
+  /** How far along its loop each row is, kept when the number of copies changes. */
+  const progress = useRef<number[]>([]);
+
+  useLayoutEffect(() => {
+    const row = ref.current?.querySelector<HTMLElement>('.ch-wall__row');
+    const track = row?.querySelector<HTMLElement>('.ch-wall__track');
+    if (!row || !track) return;
+    const shortest = Math.min(...rows.map((ids) => ids.length));
+
+    const measure = () => {
+      const copy = (track.offsetWidth / track.childElementCount) * shortest;
+      if (!copy) return;
+      const needed = 1 + Math.ceil((row.clientWidth * COVER) / copy);
+      setCopies((now) => Math.max(now, needed));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [rows]);
+
   useLayoutEffect(() => {
     const root = ref.current;
-    if (!root) return;
+    if (!root || !measured) return;
 
     const ctx = gsap.context(() => {
       gsap.matchMedia().add(MQ.motion, () => {
-        const rowEls = gsap.utils.toArray<HTMLElement>('.ch-wall__row', root);
-        const unlisten: (() => void)[] = [];
-
         // The faces come up out of the dark, in no order; then the band.
         gsap.from('.ch-face', { opacity: 0, duration: 1.6, ease: 'power2.out', stagger: { amount: 1.4, from: 'random' }, delay: 0.2 });
         gsap
@@ -102,35 +137,10 @@ export function CharactersHero({ onOpen }: Props) {
           .from('.ch-hero__line', { yPercent: 110, duration: 1.6 }, 0.75)
           .from('.ch-hero__lead, .ch-hero__meta', { opacity: 0, y: 10, duration: 1.2, stagger: 0.1 }, 1.1);
 
-        rowEls.forEach((row, i) => {
-          const dir = i % 2 ? 1 : -1;
-          const track = row.querySelector<HTMLElement>('.ch-wall__track')!;
-          const drift = row.querySelector<HTMLElement>('.ch-wall__drift')!;
-
-          // The slow drift: one copy's length, forever, one way or the other.
-          const loop = gsap.fromTo(
-            track,
-            { xPercent: dir < 0 ? 0 : -50 },
-            { xPercent: dir < 0 ? -50 : 0, duration: phone ? DRIFT.phone : DRIFT.desktop, ease: 'none', repeat: -1 },
-          );
-          // A face being looked at holds still.
-          const hold = (to: number) => gsap.to(loop, { timeScale: to, duration: 0.6, ease: 'power2.out', overwrite: true });
-          const still = () => hold(0);
-          const go = () => hold(1);
-          row.addEventListener('pointerenter', still);
-          row.addEventListener('pointerleave', go);
-          row.addEventListener('focusin', still);
-          row.addEventListener('focusout', go);
-          unlisten.push(() => {
-            row.removeEventListener('pointerenter', still);
-            row.removeEventListener('pointerleave', go);
-            row.removeEventListener('focusin', still);
-            row.removeEventListener('focusout', go);
-          });
-
-          // Leaving the door, the rows part: each its own way.
+        // Leaving the door, the rows part: each its own way.
+        gsap.utils.toArray<HTMLElement>('.ch-wall__drift', root).forEach((drift, i) => {
           gsap.to(drift, {
-            xPercent: dir * (phone ? 18 : 9),
+            xPercent: (i % 2 ? 1 : -1) * (phone ? PART.phone : PART.desktop),
             ease: 'none',
             scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: 0.8 },
           });
@@ -147,21 +157,58 @@ export function CharactersHero({ onOpen }: Props) {
           ease: 'none',
           scrollTrigger: { trigger: root, start: 'top top', end: 'bottom 20%', scrub: true },
         });
-
-        return () => unlisten.forEach((off) => off());
       });
     }, root);
 
     return () => ctx.revert();
-  }, [phone]);
+  }, [phone, measured]);
+
+  // The slow drift: one copy's length, forever, in turn one way and the other.
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root || !copies) return;
+
+    const ctx = gsap.context(() => {
+      gsap.matchMedia().add(MQ.motion, () => {
+        const undo = gsap.utils.toArray<HTMLElement>('.ch-wall__row', root).map((row, i) => {
+          const oneCopy = -100 / copies;
+          const loop = gsap.fromTo(
+            row.querySelector('.ch-wall__track'),
+            { xPercent: i % 2 ? oneCopy : 0 },
+            { xPercent: i % 2 ? 0 : oneCopy, duration: phone ? DRIFT.phone : DRIFT.desktop, ease: 'none', repeat: -1 },
+          );
+          loop.progress(progress.current[i] ?? 0);
+
+          // A face being looked at holds still.
+          const hold = (to: number) => gsap.to(loop, { timeScale: to, duration: 0.6, ease: 'power2.out', overwrite: true });
+          const still = () => hold(0);
+          const go = () => hold(1);
+          row.addEventListener('pointerenter', still);
+          row.addEventListener('pointerleave', go);
+          row.addEventListener('focusin', still);
+          row.addEventListener('focusout', go);
+          return () => {
+            progress.current[i] = loop.progress();
+            row.removeEventListener('pointerenter', still);
+            row.removeEventListener('pointerleave', go);
+            row.removeEventListener('focusin', still);
+            row.removeEventListener('focusout', go);
+          };
+        });
+        return () => undo.forEach((off) => off());
+      });
+    }, root);
+
+    return () => ctx.revert();
+  }, [phone, copies]);
 
   const renderRow = (ids: CharacterId[], key: number) => (
     <div key={key} className="ch-wall__row">
       <div className="ch-wall__drift">
         <div className="ch-wall__track">
-          {[false, true].flatMap((echo) =>
+          {Array.from({ length: copies || 1 }, (_, copy) =>
             ids.map((id) => (
-              <Face key={`${id}-${echo}`} character={byId(id)} name={text[id].name} echo={echo} onOpen={() => onOpen(id)} />
+              <Face key={`${id}-${copy}`} character={byId(id)} name={text[id].name} echo={copy > 0} onOpen={() => onOpen(id)} />
             )),
           )}
         </div>
