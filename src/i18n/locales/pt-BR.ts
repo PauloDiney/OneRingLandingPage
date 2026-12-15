@@ -801,7 +801,7 @@ export const ptBR: Messages = {
       years: '{years} anos',
     },
     end: {
-      shadow: 'E os Orcs, os Trolls, os Balrogs? As criaturas da Sombra ganham uma página própria, A Sombra, em breve.',
+      shadow: 'E os Orcs, os Trolls, os Balrogs? As criaturas da Sombra têm uma página própria: {link}.',
       kicker: 'O resto do mundo',
       line: 'Cada povo tem os seus heróis.',
       sub: 'Conheça quem os viveu, veja as terras onde moravam ou siga os seus anos.',
@@ -809,6 +809,22 @@ export const ptBR: Messages = {
       regions: 'Regiões',
       chronicle: 'A Crônica',
     },
+  },
+  shadowPage: {
+    meta: {
+      title: 'A Sombra — Terra-média',
+      description: 'Como o mal se espalhou pelas Eras da Terra-média, de Morgoth a Mordor, seguido pelos sinais que deixou.',
+    },
+    skip: 'Pular para o primeiro capítulo',
+    kicker: 'Compêndio',
+    titleA: 'A',
+    titleB: 'Sombra',
+    lead: 'Antes do Anel, já havia escuridão.',
+    hint: 'Role, e ela entra',
+    index: 'Capítulos da Sombra',
+    servants: 'No escuro',
+    meet: 'Quem conhecer',
+    chronicle: 'Na Crônica',
   },
   notFoundPage: {
     meta: {

@@ -777,6 +777,15 @@
   color: var(--c-ash);
 }
 
+.pv-end__shadow-link {
+  border-bottom: 1px solid var(--c-ember);
+  color: var(--c-bone);
+}
+
+.pv-end__shadow-link:hover {
+  color: var(--c-gold);
+}
+
 .pv-end__kicker {
   margin: 0 0 2rem;
   color: var(--c-ash);

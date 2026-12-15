@@ -36,8 +36,11 @@ export const TIMELINE_LINK = { href: '/cronica/#linha-do-tempo' } as const;
 /** The free peoples: who made them, how far they went, what their hands do (povos/index.html). */
 export const PEOPLES_LINK = { href: '/povos/' } as const;
 
+/** The Shadow: how evil spread through the ages, by the signs it left (sombra/index.html). */
+export const SHADOW_LINK = { href: '/sombra/' } as const;
+
 /** The pages a navigation entry can stand for (marked as current there). */
-export type NavPage = 'home' | 'map' | 'regions' | 'journey' | 'start' | 'characters' | 'chronicle' | 'peoples' | 'notFound';
+export type NavPage = 'home' | 'map' | 'regions' | 'journey' | 'start' | 'characters' | 'chronicle' | 'peoples' | 'shadow' | 'notFound';
 
 export type NavGroupId = 'history' | 'world' | 'compendium';
 
@@ -91,7 +94,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { id: 'characters', href: CHARACTERS_LINK.href, page: 'characters' },
       { id: 'powers' },
-      { id: 'shadow' },
+      { id: 'shadow', href: SHADOW_LINK.href, page: 'shadow' },
       { id: 'artifacts' },
       { id: 'languages' },
     ],

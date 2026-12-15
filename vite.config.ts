@@ -14,9 +14,10 @@ const ringImage = fileURLToPath(new URL('./public/images/one-ring.png', import.m
 
 /*
  * Pictures that arrive one by one: the character portraits (/personagens/),
- * the Chronicle's relics (/cronica/) and the peoples' hands (/povos/). A page
- * imports its virtual module (`virtual:character-images`,
- * `virtual:chronicle-images`, `virtual:peoples-images`): the pictures that
+ * the Chronicle's relics (/cronica/), the peoples' hands (/povos/) and the
+ * Shadow's signs (/sombra/). A page imports its virtual module
+ * (`virtual:character-images`, `virtual:chronicle-images`,
+ * `virtual:peoples-images`, `virtual:shadow-images`): the pictures that
  * exist in its folder under public/images (<id>.webp, plus <id>-960.webp for
  * phones when present). Everything else gets a placeholder, and the page never
  * requests a file that is not there. In dev, adding or removing a file
@@ -72,6 +73,7 @@ const PAGES = [
   { entry: 'characters', html: 'personagens/index.html', path: '/personagens/', og: 'characters' },
   { entry: 'chronicle', html: 'cronica/index.html', path: '/cronica/', og: 'chronicle' },
   { entry: 'peoples', html: 'povos/index.html', path: '/povos/', og: 'peoples' },
+  { entry: 'shadow', html: 'sombra/index.html', path: '/sombra/', og: 'shadow' },
   { entry: 'notFound', html: '404.html', path: null, og: null },
 ] as const;
 
@@ -153,6 +155,7 @@ export default defineConfig({
     folderImages('virtual:character-images', 'Characters'),
     folderImages('virtual:chronicle-images', 'Chronicle'),
     folderImages('virtual:peoples-images', 'Peoples'),
+    folderImages('virtual:shadow-images', 'Shadow'),
     siteMeta(),
   ],
   define: {

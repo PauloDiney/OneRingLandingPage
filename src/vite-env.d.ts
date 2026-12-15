@@ -20,3 +20,9 @@ declare module 'virtual:peoples-images' {
   const images: Record<string, { src: string; small: string }>;
   export default images;
 }
+
+/** The Shadow's pictures present in public/images/Shadow, by id. Built by vite.config.ts. */
+declare module 'virtual:shadow-images' {
+  const images: Record<string, { src: string; small: string }>;
+  export default images;
+}

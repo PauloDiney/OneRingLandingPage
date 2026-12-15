@@ -1,6 +1,6 @@
 import { useLanguage } from '../../hooks/useLanguage';
 import { T, Text } from '../../i18n';
-import { CHARACTERS_LINK, CHRONICLE_LINK, REGIONS_LINK } from '../../data/sections';
+import { CHARACTERS_LINK, CHRONICLE_LINK, REGIONS_LINK, SHADOW_LINK } from '../../data/sections';
 import type { PeoplesText } from '../../content/peoples';
 
 const DOORS = [
@@ -27,7 +27,16 @@ export function PeoplesClosing({ text }: Props) {
       </aside>
 
       <p className="pv-end__shadow">
-        <T k="peoplesPage.end.shadow" />
+        <T
+          k="peoplesPage.end.shadow"
+          values={{
+            link: (
+              <a className="pv-end__shadow-link" href={SHADOW_LINK.href}>
+                {t('nav.items.shadow.label')}
+              </a>
+            ),
+          }}
+        />
       </p>
 
       <p className="pv-end__kicker t-label">

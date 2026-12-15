@@ -1,6 +1,6 @@
 # The One Ring — A Journey Across Middle-earth
 
-Um site editorial sobre a Terra-média, em oito páginas, onde o scroll conduz a narrativa.
+Um site editorial sobre a Terra-média, em nove páginas, onde o scroll conduz a narrativa.
 Na página inicial, ele é a linha do tempo de um filme: o vídeo nunca toca sozinho. Rolar
 para baixo avança os frames, e rolar para cima volta.
 
@@ -43,6 +43,7 @@ O projeto é um app Vite multipágina. Cada página tem seu próprio HTML e entr
 | `/personagens/` | `personagens/index.html` → `src/characters.tsx` | **Personagens.** Um mural de 30 rostos, com filtros por povo e por Era e uma ficha para cada um. |
 | `/cronica/` | `cronica/index.html` → `src/chronicle.tsx` | **A Crônica.** As Eras e as datas que importam, com a linha do tempo (`#linha-do-tempo`) no alto e uma relíquia para cada Era. |
 | `/povos/` | `povos/index.html` → `src/peoples.tsx` | **Os Povos Livres.** Quem fez cada povo, um capítulo com mãos em ação para cada um, até onde foi cada povo élfico e quanto vive cada povo. |
+| `/sombra/` | `sombra/index.html` → `src/shadow.tsx` | **A Sombra.** Como o mal se espalhou pelas Eras, em nove capítulos de sinais. A fumaça (um shader WebGL, `src/components/ShadowPage/smoke.ts`) toma a página conforme a história avança, e o vento a leva no fim. |
 | — | `404.html` → `src/notFound.tsx` | **Fora do mapa.** A página de erro 404: um caminho que não leva a lugar nenhum e os caminhos de volta. Fica fora das buscas (`noindex`). |
 
 Cada página responde a uma pergunta: o mapa mostra **onde**, as regiões mostram **como é**, e

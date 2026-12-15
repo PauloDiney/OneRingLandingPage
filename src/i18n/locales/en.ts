@@ -795,7 +795,7 @@ export const en = {
       years: '{years} years',
     },
     end: {
-      shadow: 'And the Orcs, the Trolls, the Balrogs? The creatures of the Shadow get a page of their own, The Shadow, coming soon.',
+      shadow: 'And the Orcs, the Trolls, the Balrogs? The creatures of the Shadow have a page of their own: {link}.',
       kicker: 'The rest of the world',
       line: 'Every people has its heroes.',
       sub: 'Meet them, see the lands they lived in, or follow their years.',
@@ -803,6 +803,22 @@ export const en = {
       regions: 'Regions',
       chronicle: 'The Chronicle',
     },
+  },
+  shadowPage: {
+    meta: {
+      title: 'The Shadow — Middle-earth',
+      description: 'How evil spread through the ages of Middle-earth, from Morgoth to Mordor, followed by the signs it left behind.',
+    },
+    skip: 'Skip to the first chapter',
+    kicker: 'Compendium',
+    titleA: 'The',
+    titleB: 'Shadow',
+    lead: 'Before the Ring, there was already darkness.',
+    hint: 'Scroll, and it comes in',
+    index: 'Chapters of the Shadow',
+    servants: 'In the dark',
+    meet: 'Who to meet',
+    chronicle: 'In the Chronicle',
   },
   notFoundPage: {
     meta: {
