@@ -1,0 +1,1584 @@
+/*
+ * Artefatos: an archive of relics. The studio (one canvas) is fixed behind
+ * the page; some sections are windows onto it and some are solid pages of
+ * their own. Each object lays out its own page by its shape. No cards.
+ */
+
+.ar {
+  --ar-soft: #c9c6bf;
+  --ar-muted: var(--c-ash);
+  --ar-line: var(--line-dark);
+
+  position: relative;
+  color: var(--c-bone);
+}
+
+/* ── The studio ──────────────────────────────────────────────────────── */
+
+.ar-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--c-black);
+}
+
+.ar-stage__canvas {
+  position: absolute !important;
+  inset: 0;
+}
+
+.ar > section,
+.ar > footer {
+  position: relative;
+  z-index: 1;
+}
+
+.ar-collection > * {
+  position: relative;
+}
+
+/* Solid pages slide over the studio. */
+.ar-sword,
+.ar-sting,
+.ar-glamdring,
+.ar-mithril,
+.ar-phial,
+.ar-road,
+.ar-index,
+.ar-end {
+  background: var(--c-black);
+}
+
+/* Without WebGL: drawings and gradients stand in, one for each window. */
+.ar-stage__fallback > * {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-out);
+}
+
+.ar-stage__sword {
+  inset: 8% 0;
+  display: grid;
+  place-items: center;
+}
+
+.ar-stage__sword .ar-drawing {
+  height: 84vh;
+  stroke-opacity: 0.35;
+}
+
+.ar-stage__band {
+  top: 18%;
+  right: 10%;
+  width: min(34vw, 56vh);
+}
+
+.ar-stage__band .ar-drawing {
+  stroke: var(--c-gold);
+}
+
+.ar-stage__photo,
+.ar-stage__sphere {
+  top: 50%;
+  right: 14%;
+  width: min(40vw, 62vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  translate: 0 -50%;
+}
+
+.ar-stage__sphere {
+  background:
+    radial-gradient(circle at 24% 30%, rgba(214, 226, 238, 0.5), transparent 14%),
+    radial-gradient(circle at 60% 66%, rgba(176, 74, 24, 0.28), transparent 42%),
+    radial-gradient(circle at 42% 38%, #23262a, #08090a 62%, #020202);
+}
+
+.ar-stage[data-set='dark'] .ar-stage__sword,
+.ar-stage[data-set='ring'] .ar-stage__band,
+.ar-stage:is([data-set='study'], [data-set='origin'], [data-set='bearers']) :is(.ar-stage__photo, .ar-stage__sphere) {
+  opacity: 1;
+}
+
+@media (min-width: 900px) {
+  .ar-stage[data-within] :is(.ar-stage__photo, .ar-stage__sphere) {
+    right: 52%;
+  }
+}
+
+.ar-stage[data-set='bearers'] :is(.ar-stage__photo, .ar-stage__sphere) {
+  right: 50%;
+  width: min(24vw, 34vh);
+  translate: 50% -50%;
+}
+
+/* ── Contours ────────────────────────────────────────────────────────── */
+
+.ar-drawing {
+  overflow: visible;
+  stroke: var(--c-bone);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.ar-drawing * {
+  vector-effect: non-scaling-stroke;
+}
+
+.ar-drawing--mithril {
+  overflow: hidden;
+}
+
+.ar-drawing__fine {
+  stroke: var(--c-stone);
+}
+
+.ar-drawing__scar {
+  stroke: var(--c-gold);
+}
+
+.ar-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Hero ────────────────────────────────────────────────────────────── */
+
+.ar-hero {
+  height: 190vh;
+  height: 190svh;
+}
+
+.ar-hero__frame {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100vh;
+  height: 100svh;
+  padding: calc(var(--nav-h) + 2rem) var(--margin) clamp(1.8rem, 4vh, 3rem);
+}
+
+.ar-hero__kicker {
+  display: flex;
+  gap: 0.8em;
+  color: var(--ar-muted);
+}
+
+.ar-hero__title {
+  align-self: center;
+  justify-self: center;
+  font-size: min(16.4vw, 46svh);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ar-hero__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+}
+
+.ar-hero__lead {
+  max-width: 24ch;
+}
+
+.ar-hero__hint {
+  color: var(--ar-muted);
+}
+
+/* ── The record of an object ─────────────────────────────────────────── */
+
+.ar-record {
+  max-width: 30rem;
+}
+
+.ar-record__num {
+  color: var(--ar-muted);
+}
+
+.ar-record__name {
+  margin: 1.1rem 0 1.4rem;
+  font-size: var(--fs-h2);
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+.ar-record__text {
+  max-width: 44ch;
+  color: var(--ar-soft);
+}
+
+.ar-record__facts {
+  margin-top: 2.2rem;
+  border-top: 1px solid var(--ar-line);
+}
+
+.ar-record__facts > div {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--ar-line);
+}
+
+.ar-record__facts dt {
+  color: var(--ar-muted);
+}
+
+.ar-record__facts dd {
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.ar-record__remains {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 2rem;
+}
+
+.ar-record__remains > :first-child {
+  color: var(--c-gold);
+}
+
+/* ── 01, the Ring: small, with a long shadow ─────────────────────────── */
+
+.ar-ring {
+  height: 330vh;
+  height: 330svh;
+  padding-inline: var(--margin);
+}
+
+.ar-ring__intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  max-width: 34rem;
+  padding-top: 30vh;
+  padding-top: 30svh;
+  height: 130vh;
+  height: 130svh;
+}
+
+.ar-ring__intro h2 {
+  margin-bottom: 1.6rem;
+  font-size: var(--fs-h1);
+  line-height: 0.92;
+}
+
+.ar-ring__intro p {
+  max-width: 42ch;
+  color: var(--ar-soft);
+}
+
+.ar-ring__item {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 100vh;
+  height: 100svh;
+  padding-top: var(--nav-h);
+}
+
+/* ── 02, Andúril: the height of the page ─────────────────────────────── */
+
+.ar-sword {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding-inline: var(--margin);
+  overflow-x: clip;
+}
+
+/* As wide as the page: the close-ups need all of it, the whole sword only its left half. */
+.ar-sword__view {
+  position: sticky;
+  top: 0;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin-inline: calc(var(--margin) * -1);
+  background: var(--c-black);
+  height: 100vh;
+  height: 100svh;
+}
+
+.ar-sword__whole {
+  display: grid;
+  place-items: center;
+  width: 50%;
+  height: 100%;
+  padding-block: calc(var(--nav-h) + 0.5rem) 2rem;
+}
+
+.ar-sword__whole .ar-drawing,
+.ar-sword__whole .ar-photo {
+  height: calc(100svh - var(--nav-h) - 2.5rem);
+}
+
+.ar-sword__whole .ar-photo img {
+  width: auto;
+  max-width: none;
+  aspect-ratio: 941 / 1672;
+}
+
+/* The photographs' black is blacker than the page's: only what is lit shows. */
+.ar-sword__whole,
+.ar-sword__close,
+.ar-sting__blade,
+.ar-glamdring__blade,
+.ar-index__ghost {
+  mix-blend-mode: lighten;
+}
+
+.ar-sword__close {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.ar-sword__close .ar-photo {
+  display: block;
+  height: 100%;
+}
+
+.ar-sword__words {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  padding-block: 18vh;
+}
+
+.ar-sword__narsil {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1.2rem;
+  align-items: end;
+  margin-top: 2.2rem;
+}
+
+.ar-sword__narsil img {
+  aspect-ratio: 4 / 5;
+}
+
+.ar-sword__narsil figcaption {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.ar-sword__narsil figcaption > :last-child {
+  color: var(--ar-muted);
+}
+
+/* With nothing to move them, the close-ups would only cover the sword. */
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+  .ar-sword__close {
+    display: none;
+  }
+}
+
+/* With room and motion: steel first, then the guard, then the sword, then the words. */
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  /* Moved by swordPull.ts: each close-up is as wide as the screen, with soft ends. */
+  .ar-sword__view img {
+    transform-origin: 0 0;
+    will-change: transform, opacity;
+  }
+
+  .ar-sword__close .ar-photo img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    max-width: none;
+    height: auto;
+    aspect-ratio: 1672 / 941;
+    opacity: 0;
+    mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+  }
+
+  .ar-sword {
+    height: 420vh;
+    height: 420svh;
+    overflow: clip;
+  }
+
+  .ar[data-studio] .ar-sword {
+    height: 460vh;
+    height: 460svh;
+  }
+
+  .ar-sword__words {
+    display: flex;
+    align-items: flex-end;
+    padding-block: 0 12vh;
+  }
+}
+
+/* ── 03, Sting: a line across the page ───────────────────────────────── */
+
+.ar-sting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(3rem, 9vh, 7rem);
+  padding: 16vh var(--margin) 18vh;
+  overflow-x: clip;
+}
+
+.ar-sting__blade {
+  width: 108vw;
+  margin-left: calc(var(--margin) * -1);
+}
+
+.ar-sting__blade .ar-drawing,
+.ar-sting__blade .ar-photo {
+  display: block;
+  width: 100%;
+}
+
+.ar-sting__blade img {
+  aspect-ratio: 1912 / 470;
+}
+
+.ar-sting .ar-record {
+  justify-self: end;
+}
+
+/* ── 04, Glamdring: hung by the hilt ─────────────────────────────────── */
+
+.ar-glamdring {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+  align-items: end;
+  min-height: 130vh;
+  min-height: 130svh;
+  padding: 0 var(--margin);
+  overflow: clip;
+}
+
+.ar-glamdring .ar-record {
+  padding-block: 20vh;
+}
+
+.ar-glamdring__blade {
+  align-self: start;
+  justify-self: center;
+}
+
+.ar-glamdring__blade .ar-drawing,
+.ar-glamdring__blade .ar-photo img {
+  aspect-ratio: 450 / 1672;
+  width: auto;
+  max-width: none;
+  height: 128vh;
+  height: 128svh;
+}
+
+/* ── The swords in the studio: each section is a window, and the words come last ── */
+
+.ar[data-studio] :is(.ar-sword, .ar-sting, .ar-glamdring) {
+  background: none;
+}
+
+/* Room under the words: they are gone before the next object takes the stage. */
+.ar[data-studio] .ar-sword__words {
+  padding-bottom: 56vh;
+}
+
+.ar[data-studio] .ar-sting {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-height: 370vh;
+  min-height: 370svh;
+  padding-block: 0 56vh;
+}
+
+.ar[data-studio] .ar-glamdring {
+  min-height: 400vh;
+  min-height: 400svh;
+}
+
+.ar[data-studio] .ar-glamdring .ar-record {
+  padding-block: 0 14vh;
+}
+
+/* ── 05, mithril: texture, with no edge ──────────────────────────────── */
+
+.ar-mithril {
+  display: grid;
+  align-items: end;
+  min-height: 120vh;
+  min-height: 120svh;
+  padding: 45vh var(--margin) 14vh;
+  overflow: clip;
+}
+
+.ar-mithril__cloth {
+  position: absolute;
+  inset: 0;
+}
+
+.ar-mithril__cloth .ar-drawing,
+.ar-mithril__cloth .ar-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke: #565b60;
+}
+
+/* One low light across the cloth, and the rest falls away under the words. */
+.ar-mithril::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(to top, var(--c-black) 4%, rgba(5, 5, 5, 0.82) 36%, rgba(5, 5, 5, 0.1) 72%, var(--c-black)),
+    radial-gradient(ellipse 62% 52% at 62% 34%, transparent, rgba(5, 5, 5, 0.94));
+}
+
+.ar-mithril .ar-record {
+  position: relative;
+  z-index: 2;
+}
+
+/* ── 06, the phial: light ────────────────────────────────────────────── */
+
+.ar-phial {
+  display: grid;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 14vh var(--margin);
+  overflow: clip;
+}
+
+.ar-phial__light {
+  position: absolute;
+  inset: 0;
+}
+
+.ar-phial__light .ar-photo {
+  display: block;
+  height: 100%;
+}
+
+.ar-phial__light img {
+  object-position: 72% 50%;
+}
+
+.ar-phial::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgba(5, 5, 5, 0.94) 8%, rgba(5, 5, 5, 0.6) 38%, transparent 62%),
+    linear-gradient(to top, var(--c-black), transparent 22%, transparent 78%, var(--c-black));
+}
+
+.ar-phial .ar-record {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── 07, the study ───────────────────────────────────────────────────── */
+
+.ar-study {
+  height: 620vh;
+  height: 620svh;
+}
+
+.ar-study__frame {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  padding-inline: var(--margin);
+  overflow: hidden;
+}
+
+/* The light crosses the stone, and the words stay readable. */
+.ar-study__frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgba(5, 5, 5, 0.78), rgba(5, 5, 5, 0.5) 26%, transparent 46%);
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-out);
+}
+
+.ar-study__frame:is([data-look='surface'], [data-look='curve'])::before {
+  opacity: 1;
+}
+
+.ar-study__label {
+  position: absolute;
+  top: calc(var(--nav-h) + 2rem);
+  right: var(--margin);
+  left: var(--margin);
+  display: flex;
+  justify-content: space-between;
+  color: var(--ar-muted);
+}
+
+.ar-study__name {
+  position: absolute;
+  bottom: clamp(1.8rem, 4vh, 3rem);
+  right: var(--margin);
+  font-size: 1.3rem;
+  color: var(--ar-muted);
+  transition: opacity 0.9s var(--ease-out);
+}
+
+/* Up close it has no name yet. */
+.ar-study__frame:is([data-look='surface'], [data-look='curve'], [data-look='edge']) .ar-study__name {
+  opacity: 0;
+}
+
+.ar-look {
+  position: absolute;
+  bottom: clamp(3rem, 10vh, 7rem);
+  left: var(--margin);
+  max-width: 27rem;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.9s var(--ease-out),
+    visibility 0s 0.9s;
+}
+
+.ar-look.is-on {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 1.2s 0.25s var(--ease-out),
+    visibility 0s;
+}
+
+.ar-look__title {
+  margin-bottom: 1.1rem;
+  font-size: var(--fs-h2);
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+.ar-look__text {
+  max-width: 38ch;
+  color: var(--ar-soft);
+}
+
+/* The name is given only once the whole object is there to carry it. */
+.ar-look--whole {
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 34rem;
+  padding-top: var(--nav-h);
+}
+
+.ar-look--whole .ar-look__title {
+  font-size: clamp(4rem, 9.4vw, 11rem);
+  line-height: 0.86;
+}
+
+.ar-look--within {
+  right: var(--margin);
+  left: auto;
+  top: 50%;
+  bottom: auto;
+  translate: 0 -50%;
+  max-width: 24rem;
+}
+
+.ar-look__facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.3rem 2rem;
+  margin-top: 2.2rem;
+}
+
+.ar-look__facts dt {
+  margin-bottom: 0.3rem;
+  color: var(--ar-muted);
+}
+
+.ar-look__facts dd {
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.ar-explore {
+  align-self: flex-start;
+  min-height: 2.75rem;
+  margin-top: 2.2rem;
+  border-bottom: 1px solid var(--c-bone);
+  transition: border-color 0.5s var(--ease-out);
+}
+
+.ar-explore:hover {
+  border-color: var(--c-gold);
+}
+
+/* Inspection: the interface leaves, the object stays. */
+
+.ar-inspect {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.ar-inspect:active {
+  cursor: grabbing;
+}
+
+.ar-inspect__hint {
+  position: absolute;
+  bottom: clamp(2rem, 6vh, 4rem);
+  left: 50%;
+  color: var(--ar-muted);
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.ar-inspect__exit {
+  position: absolute;
+  top: 1.6rem;
+  right: var(--margin);
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--ar-line);
+}
+
+.ar-inspecting .nav,
+.ar-inspecting .ar-study__frame {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s var(--ease-out);
+}
+
+/* ── Origin: a line of sea ───────────────────────────────────────────── */
+
+.ar-origin {
+  display: grid;
+  align-content: end;
+  gap: clamp(3rem, 9vh, 6rem);
+  min-height: 170vh;
+  min-height: 170svh;
+  padding: 40vh var(--margin) 12vh;
+}
+
+.ar-origin__words > :first-child {
+  color: var(--ar-muted);
+}
+
+.ar-origin__title {
+  margin: 1.1rem 0 1.6rem;
+  font-size: var(--fs-h1);
+  line-height: 0.92;
+}
+
+.ar-origin__text {
+  max-width: 40ch;
+  color: var(--ar-soft);
+}
+
+.ar-origin__text + .ar-origin__text {
+  margin-top: 1.1em;
+}
+
+.ar-origin__facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--ar-line);
+}
+
+.ar-origin__facts dt {
+  margin-bottom: 0.7rem;
+  color: var(--ar-muted);
+}
+
+.ar-origin__facts dd {
+  font-size: clamp(1.15rem, 1.5vw, 1.5rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* ── Material and craft: the lights come on ──────────────────────────── */
+
+.ar-craft {
+  padding: clamp(6rem, 16vh, 11rem) var(--margin) clamp(5rem, 12vh, 8rem);
+  background: var(--c-paper);
+  color: var(--c-paper-ink);
+}
+
+.ar-craft__head > :first-child {
+  color: var(--c-paper-muted);
+}
+
+.ar-craft__head h2 {
+  margin-top: 1rem;
+  font-size: var(--fs-h1);
+  line-height: 0.92;
+}
+
+.ar-craft__plates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gutter);
+  margin: clamp(3rem, 8vh, 6rem) 0;
+}
+
+.ar-plate {
+  position: relative;
+}
+
+.ar-plate svg {
+  width: 100%;
+}
+
+.ar-plate__line {
+  stroke: var(--c-paper-ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.ar-plate__line--main {
+  stroke-width: 2;
+}
+
+.ar-plate__axis {
+  stroke: var(--c-paper-muted);
+  stroke-width: 0.75;
+  stroke-dasharray: 14 5 2 5;
+  opacity: 0.6;
+}
+
+.ar-plate__word {
+  position: absolute;
+  display: grid;
+  background: var(--c-paper);
+  line-height: 1.4;
+}
+
+.ar-plate__word b {
+  font-weight: 500;
+  font-size: 1rem;
+}
+
+.ar-plate__word--width {
+  top: 18.6%;
+  left: 50%;
+  padding-inline: 0.7em;
+  translate: -50% -50%;
+}
+
+.ar-plate__word--table {
+  top: 86%;
+  right: 0;
+}
+
+.ar-plate__word--west {
+  top: 57%;
+  left: 2%;
+}
+
+.ar-plate__word--east {
+  top: 18%;
+  right: 0;
+  text-align: right;
+}
+
+.ar-plate figcaption {
+  margin-top: 1rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line-paper);
+  color: var(--c-paper-muted);
+}
+
+.ar-craft__notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.6rem var(--gutter);
+}
+
+.ar-craft__notes dt {
+  display: flex;
+  gap: 0.9rem;
+  align-items: baseline;
+  margin-bottom: 0.6rem;
+}
+
+.ar-craft__notes dt > :first-child,
+.ar-craft__sources {
+  color: var(--c-paper-muted);
+}
+
+.ar-craft__notes dt > :last-child {
+  font-size: 1.7rem;
+}
+
+.ar-craft__notes dd {
+  max-width: 36ch;
+  padding-left: 1.9rem;
+}
+
+.ar-craft__sources {
+  margin-top: clamp(3rem, 8vh, 5rem);
+  font-size: var(--fs-small);
+}
+
+/* ── Bearers: the people go round the object ─────────────────────────── */
+
+.ar-bearers__frame {
+  padding-inline: var(--margin);
+}
+
+.ar-bearers__head > :first-child,
+.ar-bearer__deed > :first-child {
+  color: var(--ar-muted);
+}
+
+.ar-bearers__head h2 {
+  margin-top: 0.9rem;
+  font-size: var(--fs-h3);
+}
+
+.ar-link {
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.3rem;
+  color: var(--c-bone);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--c-stone);
+  text-underline-offset: 0.35em;
+}
+
+.ar-link:hover {
+  text-decoration-color: var(--c-gold);
+}
+
+@media (min-width: 900px) {
+  .ar-bearers {
+    height: 480vh;
+    height: 480svh;
+  }
+
+  .ar-bearers__frame {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .ar-bearers__head {
+    position: absolute;
+    top: calc(var(--nav-h) + 2rem);
+    left: var(--margin);
+  }
+
+  .ar-bearer__name {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    font-size: clamp(2rem, 3.6vw, 4rem);
+    white-space: nowrap;
+    will-change: transform, opacity;
+  }
+
+  .ar-bearer__deed {
+    position: absolute;
+    bottom: clamp(2rem, 6vh, 4rem);
+    left: var(--margin);
+    display: grid;
+    gap: 0.5rem;
+    width: min(21rem, 26vw);
+    min-height: 11rem;
+    align-content: start;
+    color: var(--ar-soft);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.5s var(--ease-out),
+      visibility 0s 0.5s;
+  }
+
+  .ar-bearer.is-on .ar-bearer__deed {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.9s 0.2s var(--ease-out),
+      visibility 0s;
+  }
+}
+
+/* ── The road ────────────────────────────────────────────────────────── */
+
+.ar-road {
+  padding: clamp(6rem, 16vh, 11rem) var(--margin);
+}
+
+.ar-road__head > :first-child {
+  color: var(--ar-muted);
+}
+
+.ar-road__head h2 {
+  margin-top: 1rem;
+  font-size: var(--fs-h1);
+  line-height: 0.92;
+}
+
+.ar-road__map {
+  max-width: 76rem;
+  margin: 2rem auto 3rem;
+}
+
+.ar-road__map svg {
+  width: 100%;
+}
+
+.ar-road__land {
+  fill: var(--c-stone);
+  opacity: 0.55;
+}
+
+.ar-road__sea,
+.ar-road__way {
+  stroke: var(--c-bone);
+  stroke-width: 0.8;
+}
+
+.ar-road__sea {
+  stroke: var(--c-ash);
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+}
+
+.ar-road__stop {
+  fill: var(--c-gold);
+}
+
+.ar-road__far {
+  stroke: var(--c-ash);
+  fill: var(--c-black);
+}
+
+.ar-road__num {
+  fill: var(--c-bone);
+  font-family: var(--face-mono);
+  font-size: 9px;
+}
+
+.ar-road__stops {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--gutter);
+}
+
+.ar-road__stops > li {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ar-line);
+  color: var(--ar-soft);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.ar-road__stops h3 {
+  color: var(--c-bone);
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.ar-road__index,
+.ar-road__stops .t-mono,
+.ar-road__beyond {
+  color: var(--ar-muted);
+}
+
+.ar-road__beyond {
+  margin-top: 0.8rem;
+}
+
+.ar-road .ar-link {
+  justify-self: start;
+}
+
+/* ── The index ───────────────────────────────────────────────────────── */
+
+.ar-index {
+  padding: clamp(5rem, 14vh, 9rem) var(--margin);
+  overflow: clip;
+}
+
+.ar-index h2 {
+  margin-bottom: 2rem;
+  color: var(--ar-muted);
+}
+
+.ar-index__list {
+  position: relative;
+  border-top: 1px solid var(--ar-line);
+}
+
+.ar-index__row {
+  display: grid;
+  grid-template-columns: 4rem 1fr minmax(12rem, 20rem);
+  gap: 1rem;
+  align-items: baseline;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--ar-line);
+  transition: opacity 0.6s var(--ease-out);
+}
+
+.ar-index__row > :first-child,
+.ar-index__kind {
+  color: var(--ar-muted);
+}
+
+.ar-index__name {
+  font-size: clamp(1.9rem, 4.4vw, 4.6rem);
+  line-height: 1.05;
+}
+
+.ar-index__kind {
+  display: grid;
+  gap: 0.2rem;
+  line-height: 1.4;
+}
+
+.ar-index__ghosts {
+  position: absolute;
+  inset: 0;
+}
+
+.ar-index__ghost {
+  position: absolute;
+  inset: 12% 8% 12% 40%;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-out);
+}
+
+.ar-index__ghost.is-on {
+  opacity: 0.34;
+}
+
+.ar-index__ghost[data-ghost='mithril'] {
+  mask-image: radial-gradient(closest-side, #000 30%, transparent);
+}
+
+.ar-index__ghost[data-ghost='mithril'] img {
+  object-fit: cover;
+}
+
+.ar-index__ghost .ar-drawing,
+.ar-index__ghost img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Long blades lean, so they fit behind the list. */
+.ar-index__ghost:is([data-ghost='anduril'], [data-ghost='glamdring']) > * {
+  rotate: 38deg;
+}
+
+@media (hover: hover) {
+  .ar-index__list:hover .ar-index__row:not(:hover) {
+    opacity: 0.45;
+  }
+}
+
+/* ── The last door ───────────────────────────────────────────────────── */
+
+.ar-end {
+  padding: 0 var(--margin) 2rem;
+}
+
+.ar-end__door {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  text-align: center;
+}
+
+.ar-end__door > :first-child {
+  max-width: 26ch;
+  color: var(--ar-soft);
+}
+
+.ar-end__door h2 {
+  margin: 2.4rem 0 2.8rem;
+  font-size: min(12vw, 24svh);
+}
+
+.ar-end__door h2 > span {
+  display: block;
+}
+
+.ar-end__soon {
+  padding: 0.9rem 1.4rem;
+  border: 1px solid var(--ar-line);
+  color: var(--ar-muted);
+}
+
+.ar-end__links {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gutter);
+}
+
+.ar-end__links a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.4rem 0;
+  border-top: 1px solid var(--ar-line);
+  transition: border-color 0.5s var(--ease-out);
+}
+
+.ar-end__links a:hover {
+  border-color: var(--c-gold);
+}
+
+.ar-end__links .t-serif {
+  font-size: 1.6rem;
+}
+
+.ar-end__links .t-mono {
+  color: var(--ar-muted);
+  white-space: nowrap;
+}
+
+.ar-end__legal {
+  margin-top: 2.5rem;
+  color: var(--ar-muted);
+  font-size: var(--fs-small);
+}
+
+/* ── Phones ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 899px) {
+  .ar-hero__title {
+    font-size: 17vw;
+  }
+
+  .ar-hero__foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.2rem;
+  }
+
+  .ar-record__facts > div {
+    grid-template-columns: 6.8rem 1fr;
+  }
+
+  .ar-ring {
+    height: auto;
+    padding-bottom: 12vh;
+  }
+
+  .ar-ring__intro {
+    height: auto;
+    min-height: 100svh;
+    padding-top: 46svh;
+  }
+
+  .ar-ring__item {
+    position: relative;
+    height: auto;
+    padding-top: 50svh;
+  }
+
+  .ar-sword {
+    display: block;
+    padding-block: 10vh;
+  }
+
+  /* The same order as the long take: steel, guard, and only then the sword. */
+  .ar-sword__view {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    height: auto;
+  }
+
+  .ar-sword__whole {
+    order: 1;
+    width: 100%;
+    padding-top: 2rem;
+  }
+
+  .ar-sword__whole .ar-drawing,
+  .ar-sword__whole .ar-photo {
+    height: 86svh;
+  }
+
+  .ar-sword__close {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 82%, transparent);
+  }
+
+  .ar-sword__words {
+    padding-block: 3rem 0;
+  }
+
+  /* On a phone the words cross the sword, so they bring their own dark with them. */
+  .ar[data-studio] .ar-sword {
+    padding-block: 340svh 0;
+  }
+
+  .ar[data-studio] .ar-sting,
+  .ar[data-studio] .ar-glamdring {
+    display: block;
+    min-height: 0;
+    padding-top: 320svh;
+    padding-bottom: 0;
+  }
+
+  .ar[data-studio] .ar-glamdring {
+    padding-top: 360svh;
+  }
+
+  .ar[data-studio] :is(.ar-sword__words, .ar-sting > .ar-record, .ar-glamdring > .ar-record) {
+    max-width: none;
+    margin-inline: calc(var(--margin) * -1);
+    padding: 22svh var(--margin) 12svh;
+    background: linear-gradient(to bottom, transparent, var(--c-black) 18svh);
+  }
+
+  .ar-sword__narsil {
+    grid-template-columns: 7rem 1fr;
+  }
+
+  .ar-sting {
+    padding-block: 12vh;
+  }
+
+  .ar-sting__blade {
+    width: 165vw;
+  }
+
+  .ar-sting .ar-record {
+    justify-self: start;
+  }
+
+  .ar-glamdring {
+    grid-template-columns: minmax(0, 1fr) 16vw;
+    gap: 1.4rem;
+  }
+
+  .ar-glamdring .ar-record {
+    padding-block: 12vh;
+  }
+
+  .ar-glamdring__blade {
+    justify-self: start;
+    margin-left: -9svh;
+  }
+
+  /* Half of it is off the page: what is left is full size. */
+  .ar-glamdring__blade .ar-drawing,
+  .ar-glamdring__blade .ar-photo img {
+    max-width: none;
+    height: 105svh;
+  }
+
+  .ar-phial {
+    align-items: end;
+    padding-top: 58svh;
+  }
+
+  .ar-phial__light {
+    bottom: auto;
+    height: 82svh;
+  }
+
+  .ar-phial::after {
+    background: linear-gradient(to bottom, var(--c-black), transparent 14%, transparent 38svh, var(--c-black) 80svh);
+  }
+
+  .ar-study {
+    height: 560svh;
+  }
+
+  .ar-study__name {
+    display: none;
+  }
+
+  .ar-look,
+  .ar-look--within {
+    top: auto;
+    right: var(--margin);
+    bottom: clamp(2rem, 7svh, 4rem);
+    left: var(--margin);
+    max-width: none;
+    translate: none;
+  }
+
+  .ar-look--whole {
+    padding-top: 0;
+  }
+
+  .ar-look--whole .ar-look__title {
+    font-size: 17vw;
+    margin-bottom: 0.7rem;
+  }
+
+  .ar-look__facts {
+    gap: 0.9rem 1.2rem;
+    margin-top: 1.3rem;
+  }
+
+  .ar-look__facts dd {
+    font-size: 0.85rem;
+  }
+
+  .ar-explore {
+    margin-top: 1rem;
+  }
+
+  .ar-origin {
+    padding-top: 62svh;
+  }
+
+  .ar-origin__facts {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ar-craft__plates,
+  .ar-craft__notes {
+    grid-template-columns: 1fr;
+  }
+
+  .ar-bearers {
+    padding: 62svh 0 10vh;
+  }
+
+  .ar-bearers__ring {
+    margin-top: 3rem;
+  }
+
+  .ar-bearer {
+    padding: 1.4rem 0;
+    border-top: 1px solid var(--ar-line);
+  }
+
+  .ar-bearer__name {
+    margin-bottom: 0.6rem;
+    font-size: 2.2rem;
+  }
+
+  .ar-bearer__deed {
+    display: grid;
+    gap: 0.4rem;
+    color: var(--ar-soft);
+  }
+
+  .ar-road__map {
+    margin-inline: calc(var(--margin) * -0.5);
+  }
+
+  .ar-road__num {
+    font-size: 15px;
+  }
+
+  .ar-road__stop,
+  .ar-road__far {
+    r: 5.5px;
+  }
+
+  .ar-road__stops {
+    grid-template-columns: 1fr;
+    gap: 1.8rem;
+  }
+
+  .ar-index__row {
+    grid-template-columns: 2.2rem 1fr;
+  }
+
+  .ar-index__kind {
+    grid-column: 2;
+  }
+
+  .ar-end__links {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .ar-stage__photo,
+  .ar-stage__sphere,
+  .ar-stage[data-set='bearers'] :is(.ar-stage__photo, .ar-stage__sphere) {
+    top: 32%;
+    right: 50%;
+    width: 64vw;
+    translate: 50% -50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-hero {
+    height: 100vh;
+    height: 100svh;
+  }
+
+  .ar-look,
+  .ar-look.is-on,
+  .ar-bearer__deed,
+  .ar-bearer.is-on .ar-bearer__deed,
+  .ar-index__ghost,
+  .ar-index__row,
+  .ar-stage__fallback > * {
+    transition: none;
+  }
+}
+
+/* Nothing travels here, so there is no journey to leave room for: one view of the sword, then its words. */
+@media (prefers-reduced-motion: reduce) {
+  .ar[data-studio] :is(.ar-sword, .ar-sting, .ar-glamdring) {
+    height: auto;
+    min-height: 170vh;
+    min-height: 170svh;
+  }
+
+  .ar[data-studio] .ar-sword__words {
+    padding-top: 24vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 899px) {
+  .ar[data-studio] :is(.ar-sword, .ar-sting, .ar-glamdring) {
+    min-height: 0;
+    padding-top: 90svh;
+  }
+}

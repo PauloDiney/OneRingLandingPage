@@ -21,6 +21,12 @@ declare module 'virtual:peoples-images' {
   export default images;
 }
 
+/** The artifacts' photographs present in public/images/Artifacts, by id. Built by vite.config.ts. */
+declare module 'virtual:artifact-images' {
+  const images: Record<string, { src: string; small: string }>;
+  export default images;
+}
+
 /** The Shadow's pictures present in public/images/Shadow, by id. Built by vite.config.ts. */
 declare module 'virtual:shadow-images' {
   const images: Record<string, { src: string; small: string }>;

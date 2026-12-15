@@ -14,10 +14,10 @@ const ringImage = fileURLToPath(new URL('./public/images/one-ring.png', import.m
 
 /*
  * Pictures that arrive one by one: the character portraits (/personagens/),
- * the Chronicle's relics (/cronica/), the peoples' hands (/povos/) and the
- * Shadow's signs (/sombra/). A page imports its virtual module
+ * the Chronicle's relics (/cronica/), the peoples' hands (/povos/), the
+ * Shadow's signs (/sombra/) and the artifacts (/artifacts/). A page imports its virtual module
  * (`virtual:character-images`, `virtual:chronicle-images`,
- * `virtual:peoples-images`, `virtual:shadow-images`): the pictures that
+ * `virtual:peoples-images`, `virtual:shadow-images`, `virtual:artifact-images`): the pictures that
  * exist in its folder under public/images (<id>.webp, plus <id>-960.webp for
  * phones when present). Everything else gets a placeholder, and the page never
  * requests a file that is not there. In dev, adding or removing a file
@@ -74,6 +74,7 @@ const PAGES = [
   { entry: 'chronicle', html: 'cronica/index.html', path: '/cronica/', og: 'chronicle' },
   { entry: 'peoples', html: 'povos/index.html', path: '/povos/', og: 'peoples' },
   { entry: 'shadow', html: 'sombra/index.html', path: '/sombra/', og: 'shadow' },
+  { entry: 'artifacts', html: 'artifacts/index.html', path: '/artifacts/', og: 'artifacts' },
   { entry: 'notFound', html: '404.html', path: null, og: null },
 ] as const;
 
@@ -156,6 +157,7 @@ export default defineConfig({
     folderImages('virtual:chronicle-images', 'Chronicle'),
     folderImages('virtual:peoples-images', 'Peoples'),
     folderImages('virtual:shadow-images', 'Shadow'),
+    folderImages('virtual:artifact-images', 'Artifacts'),
     siteMeta(),
   ],
   define: {
@@ -165,20 +167,22 @@ export default defineConfig({
     // The scroll-scrubbed videos are already optimised by ffmpeg; never inline them.
     assetsInlineLimit: 4096,
     rollupOptions: {
-      // One entry per page. The atlas (/map/) is its own entry, so three.js
-      // and the 3D code never weigh on the other pages; shared code is split
-      // out once.
+      // One entry per page. Only the atlas (/map/) and the artifacts' studio
+      // (/artifacts/, loaded after the page) use three.js, so it never weighs
+      // on the other pages; shared code is split out once.
       input: Object.fromEntries(PAGES.map((p) => [p.entry, fileURLToPath(new URL(`./${p.html}`, import.meta.url))])),
       output: {
-        // Stable vendor chunks: the 3D stack (atlas only) and the site's
-        // runtime (both pages) are cached apart from the code that changes.
+        // Stable vendor chunks: the 3D stack (atlas and artifacts) and the site's
+        // runtime (every page) are cached apart from the code that changes.
         manualChunks(id) {
+          // Vite's own import() helper: left alone it lands in the three chunk, and pages would load all of three.js for it.
+          if (id.includes('vite/preload-helper')) return 'vendor';
           if (/node_modules[\\/](three|three-stdlib|three-mesh-bvh|@react-three)[\\/]/.test(id)) return 'three';
           if (/node_modules[\\/](react|react-dom|scheduler|gsap)[\\/]/.test(id)) return 'vendor';
         },
       },
     },
-    // three.js is one large, cacheable library, loaded by the atlas alone.
+    // three.js is one large, cacheable library, loaded by the atlas and the artifacts' studio.
     chunkSizeWarningLimit: 1100,
   },
 });

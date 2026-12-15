@@ -1,11 +1,11 @@
 # The One Ring — A Journey Across Middle-earth
 
-Um site editorial sobre a Terra-média, em nove páginas, onde o scroll conduz a narrativa.
+Um site editorial sobre a Terra-média, em dez páginas, onde o scroll conduz a narrativa.
 Na página inicial, ele é a linha do tempo de um filme: o vídeo nunca toca sozinho. Rolar
 para baixo avança os frames, e rolar para cima volta.
 
 **Stack:** React 19 · TypeScript · Vite 6 · GSAP 3.15 (ScrollTrigger, SplitText, ScrollToPlugin)
-· three.js + React Three Fiber (só no mapa) · WebGL.
+· three.js + React Three Fiber (no mapa e nos artefatos) · WebGL.
 
 ## Rodando o projeto
 
@@ -31,7 +31,8 @@ npm run typecheck  # só o tsc
 ## Páginas
 
 O projeto é um app Vite multipágina. Cada página tem seu próprio HTML e entry
-(`vite.config.ts → build.rollupOptions.input`), então o three.js só pesa no mapa.
+(`vite.config.ts → build.rollupOptions.input`), então o three.js só pesa no mapa e nos artefatos
+(onde chega sob demanda, depois da página).
 
 | Rota | Entry | O que é |
 |---|---|---|
@@ -44,6 +45,7 @@ O projeto é um app Vite multipágina. Cada página tem seu próprio HTML e entr
 | `/cronica/` | `cronica/index.html` → `src/chronicle.tsx` | **A Crônica.** As Eras e as datas que importam, com a linha do tempo (`#linha-do-tempo`) no alto e uma relíquia para cada Era. |
 | `/povos/` | `povos/index.html` → `src/peoples.tsx` | **Os Povos Livres.** Quem fez cada povo, um capítulo com mãos em ação para cada um, até onde foi cada povo élfico e quanto vive cada povo. |
 | `/sombra/` | `sombra/index.html` → `src/shadow.tsx` | **A Sombra.** Como o mal se espalhou pelas Eras, em nove capítulos de sinais. A fumaça (um shader WebGL, `src/components/ShadowPage/smoke.ts`) toma a página conforme a história avança, e o vento a leva no fim. |
+| `/artifacts/` | `artifacts/index.html` → `src/artifacts.tsx` | **Artefatos.** O que restou: sete objetos, do material para fora. Cada peça dita o layout da própria seção. Um estúdio 3D (`src/components/ArtifactsPage/scene/`) fica fixo atrás da página, desenha só quando algo muda e, sem WebGL, dá lugar a desenhos. As fotos entram em `public/images/Artifacts/` e substituem os desenhos sozinhas (`planejamento/artefatos-imagens.md`). |
 | — | `404.html` → `src/notFound.tsx` | **Fora do mapa.** A página de erro 404: um caminho que não leva a lugar nenhum e os caminhos de volta. Fica fora das buscas (`noindex`). |
 
 Cada página responde a uma pergunta: o mapa mostra **onde**, as regiões mostram **como é**, e
@@ -111,7 +113,7 @@ e no `pageMeta` do `LanguageProvider`.
   apaga num azul-acinzentado claro (perspectiva aérea), mais nas terras baixas que nos picos.
   A última faixa de terra e mar se dissolve no fundo escuro por uma borda irregular, em vez
   do corte reto da maquete. Isso é feito trocando os trechos de névoa do three.js, então vale
-  para todos os materiais do atlas (a única cena three.js do site). A bruma dos vales
+  para todos os materiais do atlas (por isso nenhum módulo `map*.ts` pode ser importado pela cena dos artefatos). A bruma dos vales
   (`mapAmbient.ts`) vem de um mapa das depressões do relevo (512 × 364, calculado ao carregar),
   com bancos que derivam devagar com o relógio; os leitos dos rios não contam como vale.
 - **Árvores com imagem** (`src/components/map/mapTrees.ts`, desenhadas em `MapScenery.tsx`):

@@ -261,9 +261,11 @@ export function LanguageProvider({ children, page = 'home' }: ProviderProps) {
                     ? messages.peoplesPage.meta
                     : page === 'shadow'
                       ? messages.shadowPage.meta
-                      : page === 'notFound'
-                        ? messages.notFoundPage.meta
-                        : messages.meta;
+                      : page === 'artifacts'
+                        ? messages.artifactsPage.meta
+                        : page === 'notFound'
+                          ? messages.notFoundPage.meta
+                          : messages.meta;
     document.title = pageMeta.title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', pageMeta.description);
 

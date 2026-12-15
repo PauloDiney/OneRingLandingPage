@@ -39,8 +39,11 @@ export const PEOPLES_LINK = { href: '/povos/' } as const;
 /** The Shadow: how evil spread through the ages, by the signs it left (sombra/index.html). */
 export const SHADOW_LINK = { href: '/sombra/' } as const;
 
+/** Weapons and artifacts: what remained of the ages (artifacts/index.html). */
+export const ARTIFACTS_LINK = { href: '/artifacts/' } as const;
+
 /** The pages a navigation entry can stand for (marked as current there). */
-export type NavPage = 'home' | 'map' | 'regions' | 'journey' | 'start' | 'characters' | 'chronicle' | 'peoples' | 'shadow' | 'notFound';
+export type NavPage = 'home' | 'map' | 'regions' | 'journey' | 'start' | 'characters' | 'chronicle' | 'peoples' | 'shadow' | 'artifacts' | 'notFound';
 
 export type NavGroupId = 'history' | 'world' | 'compendium';
 
@@ -95,7 +98,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'characters', href: CHARACTERS_LINK.href, page: 'characters' },
       { id: 'powers' },
       { id: 'shadow', href: SHADOW_LINK.href, page: 'shadow' },
-      { id: 'artifacts' },
+      { id: 'artifacts', href: ARTIFACTS_LINK.href, page: 'artifacts' },
       { id: 'languages' },
     ],
   },
